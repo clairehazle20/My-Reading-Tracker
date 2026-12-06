@@ -453,13 +453,38 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'reading-tracker-v1';
+        const appId = "reading-tracker-v1";
 
         let currentUser = null;
         let books = [];
         let currentBookId = null;
         let unsubscribeBooks = null;
         let currentDashboardFilter = 'All';
+        let lastUid = null;
+
+        // Membersihkan semua data & tampilan sisa user sebelumnya
+        function resetAppState() {
+            if (unsubscribeBooks) { unsubscribeBooks(); unsubscribeBooks = null; }
+            books = [];
+            currentBookId = null;
+
+            ['todaysUpdateGrid', 'latestReadGrid', 'dashboardLibraryGrid', 'directoryContent',
+             'detailSourcesList', 'detailNotesList', 'detailCharactersGrid',
+             'detailGenresList', 'detailTagsList'].forEach(id => {
+                document.getElementById(id).innerHTML = '';
+            });
+
+            document.getElementById('globalSearch').value = '';
+            document.getElementById('userAvatar').src = 'https://placehold.co/40x40';
+            closeModal('bookModal');
+            closeModal('subItemModal');
+
+            // Kembali ke dashboard
+            document.getElementById('view-detail').classList.add('hidden');
+            document.getElementById('view-directory').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.remove('hidden');
+            window.filterDashboardLibrary('All');
+        }
 
         window.loginWithGoogle = async () => {
             const provider = new GoogleAuthProvider();
@@ -473,58 +498,80 @@
 
         window.logout = async () => {
             try {
-                if (unsubscribeBooks) {
-                    unsubscribeBooks();
-                    unsubscribeBooks = null;
-                }
-                books = [];
-                currentBookId = null;
+                if (unsubscribeBooks) unsubscribeBooks();
                 await signOut(auth);
-                window.location.reload();
             } catch (error) {
                 console.error("Logout Error:", error);
             }
         };
 
-        // Memantau status autentikasi secara real-time dan mengisolasi data per UID mutlak
-        onAuthStateChanged(auth, async (user) => {
-            // Putus koneksi listener dari akun sebelumnya secara total
-            if (unsubscribeBooks) {
-                unsubscribeBooks();
-                unsubscribeBooks = null;
+        onAuthStateChanged(auth, (user) => {
+            const newUid = user ? user.uid : null;
+
+            // Kalau akun berubah (login/logout/ganti akun), bersihkan semua data lama
+            if (newUid !== lastUid) {
+                resetAppState();
+                lastUid = newUid;
             }
 
             if (user) {
                 currentUser = user;
-                books = []; // Bersihkan array lokal agar memori akun lama terhapus total
-                currentBookId = null;
-                
                 document.getElementById('loginScreen').classList.add('hidden');
                 document.getElementById('mainApp').classList.remove('hidden');
                 document.getElementById('userGreeting').textContent = `Hi, ${user.displayName || 'Reader'}`;
                 if (user.photoURL) document.getElementById('userAvatar').src = user.photoURL;
-                
-                // Load data buku SECARA EKSKLUSIF menggunakan UID user yang sedang login
                 loadUserBooks(user.uid);
             } else {
                 currentUser = null;
-                books = [];
-                currentBookId = null;
                 document.getElementById('mainApp').classList.add('hidden');
                 document.getElementById('loginScreen').classList.remove('hidden');
             }
             lucide.createIcons();
         });
 
-        // Fungsi penarik data privat berbasis path UID di Firestore
         function loadUserBooks(uid) {
+            // Path koleksi database dipisahkan mutlak berdasarkan UID akun masing-masing pengguna
             const booksCol = collection(db, 'artifacts', appId, 'users', uid, 'books');
-            
+            if (unsubscribeBooks) unsubscribeBooks();
+
             unsubscribeBooks = onSnapshot(booksCol, (snapshot) => {
+                // Abaikan data kalau user yang login sudah berganti
+                if (!currentUser || currentUser.uid !== uid) return;
                 books = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+                // Jika user baru belum punya buku sama sekali, berikan data bawaan awal
+                if (books.length === 0 && !localStorage.getItem('initialized_' + uid)) {
+                    localStorage.setItem('initialized_' + uid, 'true');
+                    const defaultBook = {
+                        id: 'book-1',
+                        title: 'The Villainess Lives Twice',
+                        type: 'Manhwa',
+                        author: 'Jooha',
+                        artist: 'Mint',
+                        releaseStatus: 'ONGOING',
+                        status: 'Reading',
+                        rating: 9,
+                        totalChapters: 120,
+                        lastChapter: 45,
+                        cover: 'https://placehold.co/300x420/DDD6FE/5A4FCF?text=The+Villainess',
+                        addedDate: '12 Jan 2026',
+                        lastReadDate: '02 Dec 2026',
+                        startDate: '20 Jan 2026',
+                        finishDate: 'Not finished',
+                        genres: ['Romance', 'Fantasy', 'Historical'],
+                        tags: ['Duke', 'Royalty', 'Reincarnation'],
+                        isNewUpdate: true,
+                        isFavorite: false,
+                        sources: [{ name: 'Source 1', url: 'https://example.com', isPrimary: true }],
+                        notes: [{ date: '02 Dec 2026', chapter: 45, text: 'Love the character development.' }],
+                        characters: [{ name: 'Female Lead', role: 'Main Character', avatar: 'https://placehold.co/100x100' }]
+                    };
+                    syncBookToCloud(defaultBook);
+                }
                 refreshAllViews();
             }, (error) => {
-                console.error("Firestore snapshot error:", error);
+                console.error("Firestore error:", error);
+                showToast("Gagal memuat data. Cek Firestore Rules.");
             });
         }
 
@@ -598,7 +645,7 @@
 
             document.getElementById('latestReadGrid').innerHTML = filtered.length
                 ? filtered.slice(0, 8).map(b => createBookCard(b, 'progress')).join('')
-                : `<p class="text-xs text-slate-400 col-span-full py-4">Belum ada riwayat bacaan. Tambahkan buku baru melalui menu 'New Read'.</p>`;
+                : `<p class="text-xs text-slate-400 col-span-full py-4">Belum ada riwayat bacaan.</p>`;
 
             const libFiltered = currentDashboardFilter === 'All' 
                 ? filtered 
@@ -854,6 +901,13 @@
                 characters: existing?.characters || []
             };
 
+            if (existing) {
+                const idx = books.findIndex(b => b.id === id);
+                books[idx] = bookData;
+            } else {
+                books.unshift(bookData);
+            }
+
             await syncBookToCloud(bookData);
             closeModal('bookModal');
             showToast("Data bacaan berhasil disimpan!");
@@ -861,12 +915,13 @@
             if (currentBookId === id) {
                 openBookDetail(id);
             } else {
-                navigate('dashboard');
+                renderDashboard();
             }
         };
 
         window.deleteCurrentBook = async () => {
             if (!currentBookId) return;
+            books = books.filter(b => b.id !== currentBookId);
             await deleteBookFromCloud(currentBookId);
             currentBookId = null;
             showToast("Bacaan dihapus.");
