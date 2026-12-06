@@ -538,36 +538,6 @@
                 // Abaikan data kalau user yang login sudah berganti
                 if (!currentUser || currentUser.uid !== uid) return;
                 books = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-
-                // Jika user baru belum punya buku sama sekali, berikan data bawaan awal
-                if (books.length === 0 && !localStorage.getItem('initialized_' + uid)) {
-                    localStorage.setItem('initialized_' + uid, 'true');
-                    const defaultBook = {
-                        id: 'book-1',
-                        title: 'The Villainess Lives Twice',
-                        type: 'Manhwa',
-                        author: 'Jooha',
-                        artist: 'Mint',
-                        releaseStatus: 'ONGOING',
-                        status: 'Reading',
-                        rating: 9,
-                        totalChapters: 120,
-                        lastChapter: 45,
-                        cover: 'https://placehold.co/300x420/DDD6FE/5A4FCF?text=The+Villainess',
-                        addedDate: '12 Jan 2026',
-                        lastReadDate: '02 Dec 2026',
-                        startDate: '20 Jan 2026',
-                        finishDate: 'Not finished',
-                        genres: ['Romance', 'Fantasy', 'Historical'],
-                        tags: ['Duke', 'Royalty', 'Reincarnation'],
-                        isNewUpdate: true,
-                        isFavorite: false,
-                        sources: [{ name: 'Source 1', url: 'https://example.com', isPrimary: true }],
-                        notes: [{ date: '02 Dec 2026', chapter: 45, text: 'Love the character development.' }],
-                        characters: [{ name: 'Female Lead', role: 'Main Character', avatar: 'https://placehold.co/100x100' }]
-                    };
-                    syncBookToCloud(defaultBook);
-                }
                 refreshAllViews();
             }, (error) => {
                 console.error("Firestore error:", error);
