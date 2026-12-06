@@ -462,11 +462,22 @@
         let currentDashboardFilter = 'All';
         let lastUid = null;
 
+        // Status halaman directory (Authors/Artists/Genre/Tags) yang sedang dibuka
+        let currentDirectory = { type: null, value: null };
+        let directoryItems = [];
+
+        // Mengamankan teks sebelum dimasukkan ke HTML
+        const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+
         // Membersihkan semua data & tampilan sisa user sebelumnya
         function resetAppState() {
             if (unsubscribeBooks) { unsubscribeBooks(); unsubscribeBooks = null; }
             books = [];
             currentBookId = null;
+            currentDirectory = { type: null, value: null };
+            directoryItems = [];
 
             ['todaysUpdateGrid', 'latestReadGrid', 'dashboardLibraryGrid', 'directoryContent',
              'detailSourcesList', 'detailNotesList', 'detailCharactersGrid',
@@ -725,6 +736,7 @@
             document.getElementById('sidebarOverlay').classList.add('hidden');
 
             if (page === 'dashboard') {
+                currentDirectory = { type: null, value: null };
                 document.getElementById('view-dashboard').classList.remove('hidden');
                 document.getElementById('view-detail').classList.add('hidden');
                 document.getElementById('view-directory').classList.add('hidden');
@@ -737,7 +749,17 @@
             }
         };
 
-        function renderDirectory(type) {
+        // Dipanggil saat nama author/artist/genre/tag diklik
+        window.openDirectoryItem = (type, idx) => {
+            const value = directoryItems[idx];
+            if (value === undefined) return;
+            renderDirectory(type, value);
+            document.getElementById('mainContent').scrollTop = 0;
+        };
+
+        function renderDirectory(type, value = null) {
+            currentDirectory = { type, value };
+
             const titles = {
                 library: 'All Library',
                 authors: 'Authors Directory',
@@ -747,8 +769,40 @@
                 tags: 'Tags',
                 reviews: 'My Reviews & Notes'
             };
-            document.getElementById('directoryTitle').textContent = titles[type] || 'Directory';
+            const labels = { authors: 'Author', artists: 'Artist', genre: 'Genre', tags: 'Tag' };
+            const backLabels = { authors: 'Authors', artists: 'Artists', genre: 'Genre', tags: 'Tags' };
             const container = document.getElementById('directoryContent');
+
+            // TAMPILAN DAFTAR BUKU untuk satu author / artist / genre / tag
+            if (value !== null && labels[type]) {
+                document.getElementById('directoryTitle').textContent = `${labels[type]}: ${value}`;
+
+                const matching = books.filter(b => {
+                    if (type === 'authors') return b.author === value;
+                    if (type === 'artists') return b.artist === value;
+                    if (type === 'genre') return (b.genres || []).includes(value);
+                    return (b.tags || []).includes(value);
+                });
+
+                container.innerHTML = `
+                    <div class="space-y-5">
+                        <div class="flex items-center justify-between gap-3">
+                            <button onclick="navigate('${type}')" class="px-3 py-1.5 bg-[#EFEFFB] text-[#5A4FCF] hover:bg-[#dcdcf9] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Kembali ke ${backLabels[type]}
+                            </button>
+                            <span class="text-xs text-slate-400">${matching.length} bacaan</span>
+                        </div>
+                        ${matching.length
+                            ? `<div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
+                                    ${matching.map(b => createBookCard(b, 'progress')).join('')}
+                               </div>`
+                            : `<p class="text-xs text-slate-400">Tidak ada bacaan untuk ${escapeHtml(value)}.</p>`}
+                    </div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            document.getElementById('directoryTitle').textContent = titles[type] || 'Directory';
 
             if (type === 'library') {
                 container.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
@@ -756,21 +810,28 @@
                 </div>`;
             } else if (type === 'authors' || type === 'artists') {
                 const key = type === 'authors' ? 'author' : 'artist';
-                const names = [...new Set(books.map(b => b[key]).filter(Boolean))];
+                const names = [...new Set(books.map(b => b[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+                directoryItems = names;
                 container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    ${names.map(name => {
+                    ${names.map((name, i) => {
                         const count = books.filter(b => b[key] === name).length;
-                        return `<div class="p-4 rounded-xl border border-slate-100 flex items-center justify-between">
-                            <span class="font-semibold text-sm text-slate-800">${name}</span>
-                            <span class="px-2.5 py-1 rounded-full bg-[#EFEFFB] text-[#5A4FCF] text-xs font-medium">${count} Karya</span>
-                        </div>`;
+                        return `<button onclick="openDirectoryItem('${type}', ${i})" class="text-left p-4 rounded-xl border border-slate-100 flex items-center justify-between gap-3 hover:border-[#5A4FCF] hover:bg-[#EFEFFB]/40 transition-colors">
+                            <span class="font-semibold text-sm text-slate-800">${escapeHtml(name)}</span>
+                            <span class="px-2.5 py-1 rounded-full bg-[#EFEFFB] text-[#5A4FCF] text-xs font-medium whitespace-nowrap">${count} Karya</span>
+                        </button>`;
                     }).join('') || '<p class="text-xs text-slate-400">Belum ada data.</p>'}
                 </div>`;
             } else if (type === 'genre' || type === 'tags') {
                 const field = type === 'genre' ? 'genres' : 'tags';
-                const items = [...new Set(books.flatMap(b => b[field] || []))];
+                const items = [...new Set(books.flatMap(b => b[field] || []))].sort((a, b) => a.localeCompare(b));
+                directoryItems = items;
                 container.innerHTML = `<div class="flex flex-wrap gap-2">
-                    ${items.map(item => `<span class="px-4 py-2 rounded-full bg-[#EFEFFB] text-[#5A4FCF] text-xs font-semibold">${item}</span>`).join('') || '<p class="text-xs text-slate-400">Belum ada data.</p>'}
+                    ${items.map((item, i) => {
+                        const count = books.filter(b => (b[field] || []).includes(item)).length;
+                        return `<button onclick="openDirectoryItem('${type}', ${i})" class="px-4 py-2 rounded-full bg-[#EFEFFB] text-[#5A4FCF] hover:bg-[#5A4FCF] hover:text-white text-xs font-semibold transition-colors flex items-center gap-2">
+                            ${escapeHtml(item)} <span class="opacity-60 font-medium">${count}</span>
+                        </button>`;
+                    }).join('') || '<p class="text-xs text-slate-400">Belum ada data.</p>'}
                 </div>`;
             } else if (type === 'characters') {
                 const chars = books.flatMap(b => (b.characters || []).map(c => ({ ...c, bookTitle: b.title })));
@@ -885,7 +946,7 @@
             if (currentBookId === id) {
                 openBookDetail(id);
             } else {
-                renderDashboard();
+                refreshAllViews();
             }
         };
 
@@ -1023,6 +1084,8 @@
         function refreshAllViews() {
             if (!document.getElementById('view-dashboard').classList.contains('hidden')) {
                 renderDashboard();
+            } else if (!document.getElementById('view-directory').classList.contains('hidden') && currentDirectory.type) {
+                renderDirectory(currentDirectory.type, currentDirectory.value);
             } else if (!document.getElementById('view-detail').classList.contains('hidden') && currentBookId) {
                 openBookDetail(currentBookId);
             }
