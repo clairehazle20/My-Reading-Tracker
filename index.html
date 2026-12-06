@@ -241,16 +241,16 @@
                                 <p id="detailAddedDate" class="font-semibold text-slate-800 mt-1">-</p>
                             </div>
                             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                                <p class="text-slate-400">Last Read</p>
-                                <p id="detailLastReadDate" class="font-semibold text-slate-800 mt-1">-</p>
-                            </div>
-                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                                <p class="text-slate-400">Start Reading</p>
+                                <p class="text-slate-400">Started Reading</p>
                                 <p id="detailStartDate" class="font-semibold text-slate-800 mt-1">-</p>
                             </div>
                             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
                                 <p class="text-slate-400">Finished Reading</p>
                                 <p id="detailFinishDate" class="font-semibold text-slate-800 mt-1">-</p>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                                <p class="text-slate-400">Last Read</p>
+                                <p id="detailLastReadDate" class="font-semibold text-slate-800 mt-1">-</p>
                             </div>
                         </div>
 
@@ -399,6 +399,33 @@
                     <label class="block font-medium text-slate-700 mb-1">Tags (pisahkan dengan koma)</label>
                     <input type="text" id="inputTags" placeholder="Duke, Royalty, Reincarnation" class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
                 </div>
+
+                <!-- READING INFORMATION (diisi manual) -->
+                <div class="pt-2 border-t border-slate-100 space-y-3">
+                    <div>
+                        <p class="font-bold text-slate-800 text-xs">Reading Information</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Isi manual. Kosongkan kalau belum ada.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">Added to Read</label>
+                            <input type="date" id="inputAddedDate" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 bg-white">
+                        </div>
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">Started Reading</label>
+                            <input type="date" id="inputStartDate" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 bg-white">
+                        </div>
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">Finished Reading</label>
+                            <input type="date" id="inputFinishDate" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 bg-white">
+                        </div>
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">Last Read</label>
+                            <input type="date" id="inputLastReadDate" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 bg-white">
+                        </div>
+                    </div>
+                </div>
+
                 <div class="flex items-center gap-2 pt-2">
                     <input type="checkbox" id="inputIsNewUpdate" class="w-4 h-4 rounded text-[#5A4FCF]">
                     <label for="inputIsNewUpdate" class="font-medium text-slate-700">Tandai sebagai Today's Update</label>
@@ -473,6 +500,31 @@
         const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         }[c]));
+
+        // ===== Helper tanggal (Reading Information) =====
+        const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        // Mengubah tanggal tersimpan (format baru "2026-12-06" atau format lama "06 Dec 2026")
+        // menjadi format yang dipahami kolom input tanggal. Kalau tidak valid, hasilnya kosong.
+        function toInputDate(v) {
+            if (!v) return '';
+            const s = String(v).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            const m = s.match(/^(\d{1,2})\s+([A-Za-z]+)\.?\s+(\d{4})$/);
+            if (m) {
+                const mi = MONTHS.findIndex(x => x.toLowerCase() === m[2].slice(0, 3).toLowerCase());
+                if (mi >= 0) return `${m[3]}-${String(mi + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+            }
+            return '';
+        }
+
+        // Menampilkan tanggal sebagai "06 Dec 2026", atau "-" kalau kosong
+        function formatDate(v) {
+            const iso = toInputDate(v);
+            if (!iso) return '-';
+            const [y, mo, d] = iso.split('-');
+            return `${d} ${MONTHS[Number(mo) - 1]} ${y}`;
+        }
 
         // Membersihkan semua data & tampilan sisa user sebelumnya
         function resetAppState() {
@@ -665,10 +717,11 @@
             const favBtn = document.getElementById('detailFavBtn');
             favBtn.innerHTML = `<i data-lucide="star" class="w-5 h-5 ${book.isFavorite ? 'fill-amber-400 text-amber-400' : ''}"></i>`;
 
-            document.getElementById('detailAddedDate').textContent = book.addedDate || '-';
-            document.getElementById('detailLastReadDate').textContent = book.lastReadDate || '-';
-            document.getElementById('detailStartDate').textContent = book.startDate || '-';
-            document.getElementById('detailFinishDate').textContent = book.status === 'Completed' ? (book.lastReadDate || 'Finished') : 'Not finished';
+            // Reading Information: semua diambil dari isian manual
+            document.getElementById('detailAddedDate').textContent = formatDate(book.addedDate);
+            document.getElementById('detailStartDate').textContent = formatDate(book.startDate);
+            document.getElementById('detailFinishDate').textContent = formatDate(book.finishDate);
+            document.getElementById('detailLastReadDate').textContent = formatDate(book.lastReadDate);
 
             const pct = Math.min(100, ((book.lastChapter / (book.totalChapters || 1)) * 100)).toFixed(1);
             document.getElementById('detailProgressText').textContent = `${book.lastChapter} / ${book.totalChapters} chapters`;
@@ -925,6 +978,10 @@
             document.getElementById('inputCover').value = book.cover || '';
             document.getElementById('inputGenres').value = (book.genres || []).join(', ');
             document.getElementById('inputTags').value = (book.tags || []).join(', ');
+            document.getElementById('inputAddedDate').value = toInputDate(book.addedDate);
+            document.getElementById('inputStartDate').value = toInputDate(book.startDate);
+            document.getElementById('inputFinishDate').value = toInputDate(book.finishDate);
+            document.getElementById('inputLastReadDate').value = toInputDate(book.lastReadDate);
             document.getElementById('inputIsNewUpdate').checked = !!book.isNewUpdate;
             openModal('bookModal');
         };
@@ -933,7 +990,17 @@
             e.preventDefault();
             const id = document.getElementById('bookId').value || `book-${Date.now()}`;
             const existing = books.find(b => b.id === id);
-            const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+            const addedDate = document.getElementById('inputAddedDate').value;
+            const startDate = document.getElementById('inputStartDate').value;
+            const finishDate = document.getElementById('inputFinishDate').value;
+            const lastReadDate = document.getElementById('inputLastReadDate').value;
+
+            // Tanggal selesai tidak boleh lebih awal dari tanggal mulai
+            if (startDate && finishDate && finishDate < startDate) {
+                showToast("Tanggal selesai tidak boleh sebelum tanggal mulai.");
+                return;
+            }
 
             const bookData = {
                 id,
@@ -950,9 +1017,10 @@
                 tags: document.getElementById('inputTags').value.split(',').map(s => s.trim()).filter(Boolean),
                 isNewUpdate: document.getElementById('inputIsNewUpdate').checked,
                 releaseStatus: existing?.releaseStatus || 'ONGOING',
-                addedDate: existing?.addedDate || today,
-                startDate: existing?.startDate || today,
-                lastReadDate: today,
+                addedDate,
+                startDate,
+                finishDate,
+                lastReadDate,
                 isFavorite: existing?.isFavorite || false,
                 sources: existing?.sources || [],
                 notes: existing?.notes || [],
