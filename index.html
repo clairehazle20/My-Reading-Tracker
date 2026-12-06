@@ -13,7 +13,7 @@
 </head>
 <body class="bg-[#F8F9FD] text-slate-800 antialiased selection:bg-[#5A4FCF] selection:text-white">
 
-    <!-- LOGIN SCREEN (Ditampilkan jika user belum login) -->
+    <!-- LOGIN SCREEN -->
     <div id="loginScreen" class="fixed inset-0 z-50 bg-[#F8F9FD] flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-xl border border-slate-100 text-center space-y-6">
             <div class="w-16 h-16 bg-[#5A4FCF] text-white rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-[#5A4FCF]/30">
@@ -84,7 +84,7 @@
             </div>
         </aside>
 
-        <!-- SIDEBAR OVERLAY FOR MOBILE -->
+        <!-- SIDEBAR OVERLAY -->
         <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/20 z-30 hidden lg:hidden"></div>
 
         <!-- MAIN CONTENT AREA -->
@@ -122,9 +122,7 @@
                             <h3 class="font-bold text-sm text-slate-800">Today's Update!</h3>
                             <span class="text-xs text-[#5A4FCF] font-semibold cursor-pointer hover:underline">See all</span>
                         </div>
-                        <div id="todaysUpdateGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4">
-                            <!-- Rendered via JS -->
-                        </div>
+                        <div id="todaysUpdateGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4"></div>
                     </div>
 
                     <!-- LATEST READ -->
@@ -133,9 +131,7 @@
                             <h3 class="font-bold text-sm text-slate-800">Latest Read</h3>
                             <span class="text-xs text-[#5A4FCF] font-semibold cursor-pointer hover:underline">See all</span>
                         </div>
-                        <div id="latestReadGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                            <!-- Rendered via JS -->
-                        </div>
+                        <div id="latestReadGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4"></div>
                     </div>
 
                     <!-- LIBRARY SECTION -->
@@ -152,9 +148,7 @@
                                 <button onclick="filterDashboardLibrary('Completed')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Completed</button>
                             </div>
                         </div>
-                        <div id="dashboardLibraryGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-4 pt-2">
-                            <!-- Rendered via JS -->
-                        </div>
+                        <div id="dashboardLibraryGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-4 pt-2"></div>
                     </div>
                 </div>
 
@@ -164,14 +158,11 @@
                         <h2 id="directoryTitle" class="text-xl font-bold text-slate-800">Directory</h2>
                         <button onclick="navigate('dashboard')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl">Kembali ke Dashboard</button>
                     </div>
-                    <div id="directoryContent" class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs">
-                        <!-- Rendered via JS -->
-                    </div>
+                    <div id="directoryContent" class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs"></div>
                 </div>
 
                 <!-- VIEW: BOOK DETAIL -->
                 <div id="view-detail" class="hidden space-y-6">
-                    <!-- BREADCRUMB & ACTIONS -->
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2 text-xs text-slate-500 font-medium">
                             <button onclick="navigate('dashboard')" class="hover:text-[#5A4FCF]">Home</button>
@@ -230,7 +221,7 @@
                         </div>
                     </div>
 
-                    <!-- READING INFORMATION CARD -->
+                    <!-- READING INFORMATION -->
                     <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-4">
                         <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
                             <i data-lucide="book-open" class="w-4 h-4 text-[#5A4FCF]"></i> Reading Information
@@ -411,7 +402,7 @@
         </div>
     </div>
 
-    <!-- MODAL: ADD SUB-ITEM (Source / Note / Character) -->
+    <!-- MODAL: ADD SUB-ITEM -->
     <div id="subItemModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-6 shadow-2xl">
             <div class="flex items-center justify-between">
@@ -438,9 +429,8 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // Konfigurasi Firebase Anda
         const firebaseConfig = {
             apiKey: "AIzaSyCcp0VviSKZbgWpIwq4MTkTVLYyFDW4k-4",
             authDomain: "my-reading-db.firebaseapp.com",
@@ -480,13 +470,14 @@
                 books = [];
                 currentBookId = null;
                 await signOut(auth);
-                window.location.href = window.location.pathname;
+                window.location.reload();
             } catch (error) {
                 console.error("Logout Error:", error);
             }
         };
 
         onAuthStateChanged(auth, async (user) => {
+            // Bersihkan listener akun sebelumnya agar data tidak saling tercampur
             if (unsubscribeBooks) {
                 unsubscribeBooks();
                 unsubscribeBooks = null;
@@ -495,13 +486,14 @@
             if (user) {
                 currentUser = user;
                 books = [];
+                currentBookId = null;
                 
                 document.getElementById('loginScreen').classList.add('hidden');
                 document.getElementById('mainApp').classList.remove('hidden');
                 document.getElementById('userGreeting').textContent = `Hi, ${user.displayName || 'Reader'}`;
                 if (user.photoURL) document.getElementById('userAvatar').src = user.photoURL;
                 
-                await checkAndInitUserBooks(user.uid);
+                // DATA ISOLATION PATH: Berdasarkan UID akun Google yang sedang aktif saja
                 loadUserBooks(user.uid);
             } else {
                 currentUser = null;
@@ -512,44 +504,6 @@
             }
             lucide.createIcons();
         });
-
-        async function checkAndInitUserBooks(uid) {
-            const booksCol = collection(db, 'artifacts', appId, 'users', uid, 'books');
-            try {
-                const snapshot = await getDocs(booksCol);
-                // Hanya berikan data default jika koleksi buku user ini benar-benar kosong (pertama kali login seumur hidup)
-                if (snapshot.empty) {
-                    const defaultBook = {
-                        id: 'book-' + Date.now(),
-                        title: 'The Villainess Lives Twice',
-                        type: 'Manhwa',
-                        author: 'Jooha',
-                        artist: 'Mint',
-                        releaseStatus: 'ONGOING',
-                        status: 'Reading',
-                        rating: 9,
-                        totalChapters: 120,
-                        lastChapter: 45,
-                        cover: 'https://placehold.co/300x420/DDD6FE/5A4FCF?text=The+Villainess',
-                        addedDate: '12 Jan 2026',
-                        lastReadDate: '02 Dec 2026',
-                        startDate: '20 Jan 2026',
-                        finishDate: 'Not finished',
-                        genres: ['Romance', 'Fantasy', 'Historical'],
-                        tags: ['Duke', 'Royalty', 'Reincarnation'],
-                        isNewUpdate: true,
-                        isFavorite: false,
-                        sources: [{ name: 'Source 1', url: 'https://example.com', isPrimary: true }],
-                        notes: [{ date: '02 Dec 2026', chapter: 45, text: 'Love the character development.' }],
-                        characters: [{ name: 'Female Lead', role: 'Main Character', avatar: 'https://placehold.co/100x100' }]
-                    };
-                    const docRef = doc(db, 'artifacts', appId, 'users', uid, 'books', defaultBook.id);
-                    await setDoc(docRef, defaultBook);
-                }
-            } catch (e) {
-                console.error("Init check error:", e);
-            }
-        }
 
         function loadUserBooks(uid) {
             const booksCol = collection(db, 'artifacts', appId, 'users', uid, 'books');
@@ -632,7 +586,7 @@
 
             document.getElementById('latestReadGrid').innerHTML = filtered.length
                 ? filtered.slice(0, 8).map(b => createBookCard(b, 'progress')).join('')
-                : `<p class="text-xs text-slate-400 col-span-full py-4">Belum ada riwayat bacaan.</p>`;
+                : `<p class="text-xs text-slate-400 col-span-full py-4">Belum ada riwayat bacaan. Tambahkan buku baru melalui menu 'New Read'.</p>`;
 
             const libFiltered = currentDashboardFilter === 'All' 
                 ? filtered 
@@ -888,13 +842,6 @@
                 characters: existing?.characters || []
             };
 
-            if (existing) {
-                const idx = books.findIndex(b => b.id === id);
-                books[idx] = bookData;
-            } else {
-                books.unshift(bookData);
-            }
-
             await syncBookToCloud(bookData);
             closeModal('bookModal');
             showToast("Data bacaan berhasil disimpan!");
@@ -902,13 +849,12 @@
             if (currentBookId === id) {
                 openBookDetail(id);
             } else {
-                renderDashboard();
+                navigate('dashboard');
             }
         };
 
         window.deleteCurrentBook = async () => {
             if (!currentBookId) return;
-            books = books.filter(b => b.id !== currentBookId);
             await deleteBookFromCloud(currentBookId);
             currentBookId = null;
             showToast("Bacaan dihapus.");
