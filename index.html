@@ -453,7 +453,7 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-        const appId = "reading-tracker-v1";
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'reading-tracker-v1';
 
         let currentUser = null;
         let books = [];
@@ -473,71 +473,58 @@
 
         window.logout = async () => {
             try {
-                if (unsubscribeBooks) unsubscribeBooks();
+                if (unsubscribeBooks) {
+                    unsubscribeBooks();
+                    unsubscribeBooks = null;
+                }
+                books = [];
+                currentBookId = null;
                 await signOut(auth);
+                window.location.reload();
             } catch (error) {
                 console.error("Logout Error:", error);
             }
         };
 
-        onAuthStateChanged(auth, (user) => {
+        // Memantau status autentikasi secara real-time dan mengisolasi data per UID mutlak
+        onAuthStateChanged(auth, async (user) => {
+            // Putus koneksi listener dari akun sebelumnya secara total
+            if (unsubscribeBooks) {
+                unsubscribeBooks();
+                unsubscribeBooks = null;
+            }
+
             if (user) {
                 currentUser = user;
+                books = []; // Bersihkan array lokal agar memori akun lama terhapus total
+                currentBookId = null;
+                
                 document.getElementById('loginScreen').classList.add('hidden');
                 document.getElementById('mainApp').classList.remove('hidden');
                 document.getElementById('userGreeting').textContent = `Hi, ${user.displayName || 'Reader'}`;
                 if (user.photoURL) document.getElementById('userAvatar').src = user.photoURL;
+                
+                // Load data buku SECARA EKSKLUSIF menggunakan UID user yang sedang login
                 loadUserBooks(user.uid);
             } else {
                 currentUser = null;
                 books = [];
-                if (unsubscribeBooks) unsubscribeBooks();
+                currentBookId = null;
                 document.getElementById('mainApp').classList.add('hidden');
                 document.getElementById('loginScreen').classList.remove('hidden');
             }
             lucide.createIcons();
         });
 
+        // Fungsi penarik data privat berbasis path UID di Firestore
         function loadUserBooks(uid) {
-            // Path koleksi database dipisahkan mutlak berdasarkan UID akun masing-masing pengguna
             const booksCol = collection(db, 'artifacts', appId, 'users', uid, 'books');
-            if (unsubscribeBooks) unsubscribeBooks();
-
+            
             unsubscribeBooks = onSnapshot(booksCol, (snapshot) => {
                 books = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-
-                // Jika user baru belum punya buku sama sekali, berikan data bawaan awal
-                if (books.length === 0 && !localStorage.getItem('initialized_' + uid)) {
-                    localStorage.setItem('initialized_' + uid, 'true');
-                    const defaultBook = {
-                        id: 'book-1',
-                        title: 'The Villainess Lives Twice',
-                        type: 'Manhwa',
-                        author: 'Jooha',
-                        artist: 'Mint',
-                        releaseStatus: 'ONGOING',
-                        status: 'Reading',
-                        rating: 9,
-                        totalChapters: 120,
-                        lastChapter: 45,
-                        cover: 'https://placehold.co/300x420/DDD6FE/5A4FCF?text=The+Villainess',
-                        addedDate: '12 Jan 2026',
-                        lastReadDate: '02 Dec 2026',
-                        startDate: '20 Jan 2026',
-                        finishDate: 'Not finished',
-                        genres: ['Romance', 'Fantasy', 'Historical'],
-                        tags: ['Duke', 'Royalty', 'Reincarnation'],
-                        isNewUpdate: true,
-                        isFavorite: false,
-                        sources: [{ name: 'Source 1', url: 'https://example.com', isPrimary: true }],
-                        notes: [{ date: '02 Dec 2026', chapter: 45, text: 'Love the character development.' }],
-                        characters: [{ name: 'Female Lead', role: 'Main Character', avatar: 'https://placehold.co/100x100' }]
-                    };
-                    syncBookToCloud(defaultBook);
-                }
                 refreshAllViews();
             }, (error) => {
-                console.error("Firestore error:", error);
+                console.error("Firestore snapshot error:", error);
             });
         }
 
@@ -611,7 +598,7 @@
 
             document.getElementById('latestReadGrid').innerHTML = filtered.length
                 ? filtered.slice(0, 8).map(b => createBookCard(b, 'progress')).join('')
-                : `<p class="text-xs text-slate-400 col-span-full py-4">Belum ada riwayat bacaan.</p>`;
+                : `<p class="text-xs text-slate-400 col-span-full py-4">Belum ada riwayat bacaan. Tambahkan buku baru melalui menu 'New Read'.</p>`;
 
             const libFiltered = currentDashboardFilter === 'All' 
                 ? filtered 
@@ -867,13 +854,6 @@
                 characters: existing?.characters || []
             };
 
-            if (existing) {
-                const idx = books.findIndex(b => b.id === id);
-                books[idx] = bookData;
-            } else {
-                books.unshift(bookData);
-            }
-
             await syncBookToCloud(bookData);
             closeModal('bookModal');
             showToast("Data bacaan berhasil disimpan!");
@@ -881,13 +861,12 @@
             if (currentBookId === id) {
                 openBookDetail(id);
             } else {
-                renderDashboard();
+                navigate('dashboard');
             }
         };
 
         window.deleteCurrentBook = async () => {
             if (!currentBookId) return;
-            books = books.filter(b => b.id !== currentBookId);
             await deleteBookFromCloud(currentBookId);
             currentBookId = null;
             showToast("Bacaan dihapus.");
