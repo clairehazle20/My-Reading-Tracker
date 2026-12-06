@@ -35,332 +35,364 @@
 </head>
 <body class="flex h-screen overflow-hidden antialiased">
 
-    <!-- Mobile Sidebar Overlay -->
-    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-20 hidden lg:hidden"></div>
-
-    <!-- Sidebar -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-64 bg-white border-r border-slate-100 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
-        <div>
-            <!-- Logo -->
-            <div class="h-16 flex items-center gap-3 px-6">
-                <div class="w-8 h-8 rounded-lg bg-[#5A4FCF] flex items-center justify-center text-white font-bold shadow-sm">
-                    <i data-lucide="book-open" class="w-5 h-5"></i>
-                </div>
-                <span class="font-bold text-lg text-slate-800 tracking-tight">Nama WEB</span>
+    <!-- LOGIN SCREEN (Ditampilkan jika belum login) -->
+    <div id="loginScreen" class="fixed inset-0 bg-[#F4F5F9] z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-xl border border-slate-100 text-center space-y-6">
+            <div class="w-16 h-16 rounded-2xl bg-[#5A4FCF] flex items-center justify-center text-white mx-auto shadow-md">
+                <i data-lucide="book-open" class="w-8 h-8"></i>
             </div>
-
-            <!-- Navigation Menu -->
-            <nav class="px-4 py-4 space-y-1">
-                <button onclick="navigate('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-[#EFEFFB] text-[#5A4FCF] transition-colors">
-                    <i data-lucide="layout-grid" class="w-4 h-4"></i> Dashboard
-                </button>
-                <button onclick="openAddBookModal()" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                    <i data-lucide="plus" class="w-4 h-4"></i> New Read
-                </button>
-                <button onclick="navigate('library')" id="nav-library" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                    <i data-lucide="book" class="w-4 h-4"></i> Library
-                </button>
-                <button onclick="navigate('authors')" id="nav-authors" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                    <i data-lucide="user" class="w-4 h-4"></i> Authors
-                </button>
-                <button onclick="navigate('artists')" id="nav-artists" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                    <i data-lucide="pen-tool" class="w-4 h-4"></i> Artists
-                </button>
-                <button onclick="navigate('characters')" id="nav-characters" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                    <i data-lucide="users" class="w-4 h-4"></i> Characters
-                </button>
-                <button onclick="navigate('genre')" id="nav-genre" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                    <i data-lucide="shapes" class="w-4 h-4"></i> Genre
-                </button>
-                <button onclick="navigate('tags')" id="nav-tags" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                    <i data-lucide="tag" class="w-4 h-4"></i> Tags
-                </button>
-                <button onclick="navigate('reviews')" id="nav-reviews" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                    <i data-lucide="star" class="w-4 h-4"></i> Reviews
-                </button>
-            </nav>
-        </div>
-
-        <!-- Bottom Settings -->
-        <div class="p-4 border-t border-slate-100">
-            <button onclick="openSettingsModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                <i data-lucide="settings" class="w-4 h-4"></i> Settings
+            <div class="space-y-2">
+                <h1 class="text-2xl font-bold text-slate-800">Welcome to Nama WEB</h1>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    Kelola dan lacak bacaan manhwa, novel, dan manga favoritmu dengan mudah dan aman di cloud.
+                </p>
+            </div>
+            <button onclick="loginWithGoogle()" class="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-2xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-all shadow-xs">
+                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.2v3.15C3.18 21.32 7.22 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.2C.44 8.1 0 9.98 0 12s.44 3.9 1.2 5.42l4.08-3.15z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.22 0 3.18 2.68 1.2 6.58l4.08 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+                </svg>
+                Masuk dengan Google
             </button>
         </div>
-    </aside>
+    </div>
 
-    <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col h-screen overflow-hidden">
-        
-        <!-- Top Header -->
-        <header class="h-16 bg-[#F4F5F9] px-4 lg:px-8 flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-3 w-full max-w-md">
-                <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-white text-slate-600 lg:hidden shadow-sm">
-                    <i data-lucide="menu" class="w-5 h-5"></i>
-                </button>
-                <div class="relative w-full">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="globalSearch" onkeyup="handleSearch(this.value)" placeholder="Search title / author / artist / character" 
-                           class="w-full bg-white text-sm rounded-full pl-10 pr-4 py-2 border border-slate-200/60 focus:outline-none focus:border-[#5A4FCF] shadow-xs placeholder:text-slate-400">
-                </div>
-            </div>
+    <!-- MAIN APP WRAPPER (Disembunyikan sebelum login) -->
+    <div id="appContainer" class="hidden flex h-screen w-full overflow-hidden">
+        <!-- Mobile Sidebar Overlay -->
+        <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-20 hidden lg:hidden"></div>
 
-            <div class="flex items-center gap-3 ml-4">
-                <div class="w-8 h-8 rounded-full bg-pink-200 flex items-center justify-center text-pink-700 font-semibold text-xs">
-                    R
-                </div>
-                <span class="text-sm font-medium text-slate-700 hidden sm:inline">Hi, Reader</span>
-            </div>
-        </header>
-
-        <!-- Dynamic Views Container -->
-        <main id="mainContent" class="flex-1 overflow-y-auto px-4 lg:px-8 pb-10 space-y-6">
-            
-            <!-- VIEW 1: DASHBOARD -->
-            <div id="view-dashboard" class="space-y-6">
-                <h1 class="text-2xl font-bold text-slate-800">Hi, welcome back!</h1>
-
-                <!-- Today's Update Section -->
-                <section class="bg-white rounded-2xl p-5 lg:p-6 shadow-xs border border-slate-100">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="font-semibold text-slate-800">Today's Update!</h2>
-                        <button onclick="navigate('library')" class="text-xs font-medium text-[#5A4FCF] hover:underline">See all</button>
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-64 bg-white border-r border-slate-100 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+            <div>
+                <!-- Logo -->
+                <div class="h-16 flex items-center gap-3 px-6">
+                    <div class="w-8 h-8 rounded-lg bg-[#5A4FCF] flex items-center justify-center text-white font-bold shadow-sm">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
                     </div>
-                    <div id="todaysUpdateGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
-                        <!-- Cards injected via JS -->
-                    </div>
-                </section>
-
-                <!-- Latest Read Section -->
-                <section class="bg-white rounded-2xl p-5 lg:p-6 shadow-xs border border-slate-100">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="font-semibold text-slate-800">Latest Read</h2>
-                        <button onclick="navigate('library')" class="text-xs font-medium text-[#5A4FCF] hover:underline">See all</button>
-                    </div>
-                    <div id="latestReadGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
-                        <!-- Cards injected via JS -->
-                    </div>
-                </section>
-
-                <!-- Library Section with Filter Tabs -->
-                <section class="bg-white rounded-2xl p-5 lg:p-6 shadow-xs border border-slate-100">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="font-semibold text-slate-800">Library</h2>
-                        <button onclick="navigate('library')" class="text-xs font-medium text-[#5A4FCF] hover:underline">See all</button>
-                    </div>
-                    
-                    <!-- Filter Pills -->
-                    <div class="flex items-center gap-2 overflow-x-auto pb-3 mb-3" id="libraryFilterTabs">
-                        <button onclick="filterDashboardLibrary('All')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-[#5A4FCF] text-white transition-colors">All</button>
-                        <button onclick="filterDashboardLibrary('Reading')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Reading</button>
-                        <button onclick="filterDashboardLibrary('TBR')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">TBR</button>
-                        <button onclick="filterDashboardLibrary('On Hold')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">On Hold</button>
-                        <button onclick="filterDashboardLibrary('Dropped')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Dropped</button>
-                        <button onclick="filterDashboardLibrary('Completed')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Completed</button>
-                        <button onclick="filterDashboardLibrary('End Season')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">End Season</button>
-                        <button onclick="filterDashboardLibrary('Hiatus')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Hiatus</button>
-                    </div>
-
-                    <div id="dashboardLibraryGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
-                        <!-- Cards injected via JS -->
-                    </div>
-                </section>
-            </div>
-
-            <!-- VIEW 2: BOOK DETAIL -->
-            <div id="view-detail" class="hidden space-y-6">
-                <!-- Breadcrumb & Actions -->
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-2 text-xs text-slate-500">
-                        <button onclick="navigate('dashboard')" class="hover:text-[#5A4FCF] flex items-center gap-1"><i data-lucide="home" class="w-3.5 h-3.5"></i></button>
-                        <span>/</span>
-                        <button onclick="navigate('library')" class="hover:text-[#5A4FCF]">Library</button>
-                        <span>/</span>
-                        <span class="font-semibold text-slate-800">Book Detail</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="openEditCurrentBookModal()" class="flex items-center gap-2 px-4 py-2 rounded-full border border-[#5A4FCF] text-[#5A4FCF] text-xs font-medium hover:bg-[#EFEFFB] transition-colors">
-                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Book
-                        </button>
-                        <button onclick="deleteCurrentBook()" class="p-2 rounded-full border border-rose-200 text-rose-500 hover:bg-rose-50 transition-colors" title="Delete Book">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </div>
+                    <span class="font-bold text-lg text-slate-800 tracking-tight">Nama WEB</span>
                 </div>
 
-                <!-- Hero Info Section -->
-                <div class="flex flex-col sm:flex-row gap-6 items-start">
-                    <img id="detailCover" src="" alt="Cover" class="w-40 h-56 object-cover rounded-2xl shadow-md bg-slate-200 shrink-0">
-                    <div class="flex-1 space-y-3 w-full">
-                        <div class="flex items-center gap-2">
-                            <h1 id="detailTitle" class="text-2xl font-bold text-slate-800">Book Title</h1>
-                            <button onclick="toggleFavorite()" id="detailFavBtn" class="text-slate-400 hover:text-amber-400">
-                                <i data-lucide="star" class="w-5 h-5"></i>
-                            </button>
-                        </div>
-
-                        <div class="grid grid-cols-[80px_1fr] gap-y-1 text-xs">
-                            <span class="text-slate-400">Author</span>
-                            <span class="font-medium text-slate-700" id="detailAuthor">: -</span>
-                            <span class="text-slate-400">Artist</span>
-                            <span class="font-medium text-slate-700" id="detailArtist">: -</span>
-                        </div>
-
-                        <!-- Badges -->
-                        <div class="flex flex-wrap items-center gap-2 pt-1">
-                            <span id="detailReleaseStatus" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 uppercase">ONGOING</span>
-                            <span id="detailReadStatus" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFEFFB] text-[#5A4FCF] uppercase">READING</span>
-                        </div>
-
-                        <!-- Rating -->
-                        <div class="flex items-center gap-1.5 text-sm font-bold text-slate-800 pt-1">
-                            <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>
-                            <span id="detailRating">9/10</span>
-                        </div>
-
-                        <!-- Stats Row -->
-                        <div class="grid grid-cols-3 gap-4 pt-3 border-t border-slate-200/80 max-w-lg">
-                            <div class="flex items-start gap-2">
-                                <i data-lucide="book-open" class="w-4 h-4 text-slate-400 mt-0.5"></i>
-                                <div>
-                                    <p class="text-[11px] text-slate-400">Total Chapters</p>
-                                    <p class="text-xs font-bold text-slate-800" id="detailTotalCh">120</p>
-                                </div>
-                            </div>
-                            <div class="flex items-start gap-2">
-                                <i data-lucide="bookmark" class="w-4 h-4 text-slate-400 mt-0.5"></i>
-                                <div>
-                                    <p class="text-[11px] text-slate-400">Last Chapter Read</p>
-                                    <p class="text-xs font-bold text-slate-800" id="detailLastCh">45</p>
-                                </div>
-                            </div>
-                            <div class="flex items-start gap-2">
-                                <i data-lucide="tag" class="w-4 h-4 text-slate-400 mt-0.5"></i>
-                                <div>
-                                    <p class="text-[11px] text-slate-400">Category</p>
-                                    <p class="text-xs font-bold text-slate-800 truncate" id="detailCategoryShort">Romance</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 1: Reading Information -->
-                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-5">
-                    <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
-                        <i data-lucide="book-open" class="w-4 h-4"></i> Reading Information
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                        <div class="flex items-center gap-3">
-                            <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
-                            <div>
-                                <p class="text-slate-400 text-[11px]">Added to Read</p>
-                                <p class="font-semibold text-slate-700" id="detailAddedDate">-</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <i data-lucide="calendar-clock" class="w-4 h-4 text-slate-400"></i>
-                            <div>
-                                <p class="text-slate-400 text-[11px]">Last Read</p>
-                                <p class="font-semibold text-slate-700" id="detailLastReadDate">-</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <i data-lucide="play-circle" class="w-4 h-4 text-slate-400"></i>
-                            <div>
-                                <p class="text-slate-400 text-[11px]">Start Reading</p>
-                                <p class="font-semibold text-slate-700" id="detailStartDate">-</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-slate-400"></i>
-                            <div>
-                                <p class="text-slate-400 text-[11px]">Finished Reading</p>
-                                <p class="font-semibold text-slate-700" id="detailFinishDate">Not finished</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Progress Bar -->
-                    <div class="pt-2 border-t border-slate-100">
-                        <div class="flex items-center justify-between text-xs mb-1.5">
-                            <div>
-                                <span class="font-semibold text-slate-700">Reading Progress</span>
-                                <span class="text-slate-400 ml-2" id="detailProgressText">45 / 120 chapters</span>
-                            </div>
-                            <span class="font-bold text-slate-800" id="detailProgressPercent">37.5%</span>
-                        </div>
-                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                            <div id="detailProgressBar" class="h-full bg-[#5A4FCF] rounded-full transition-all duration-300" style="width: 37.5%"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 2: Category & Tags -->
-                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-4">
-                    <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
-                        <i data-lucide="tag" class="w-4 h-4"></i> Category & Tags
-                    </div>
-                    <div class="space-y-3 text-xs">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-slate-500 w-20">Category:</span>
-                            <div id="detailGenresList" class="flex flex-wrap gap-2"></div>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-slate-500 w-20">Tags:</span>
-                            <div id="detailTagsList" class="flex flex-wrap gap-2"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 3: Reading Sources -->
-                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-4">
-                    <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
-                        <i data-lucide="link" class="w-4 h-4"></i> Reading Sources
-                    </div>
-                    <div id="detailSourcesList" class="divide-y divide-slate-100"></div>
-                    <button onclick="openAddSourceModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#5A4FCF] text-[#5A4FCF] text-xs font-medium hover:bg-[#EFEFFB] transition-colors">
-                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Link Lainnya
+                <!-- Navigation Menu -->
+                <nav class="px-4 py-4 space-y-1">
+                    <button onclick="navigate('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-[#EFEFFB] text-[#5A4FCF] transition-colors">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i> Dashboard
                     </button>
-                </div>
-
-                <!-- Card 4: My Notes & Review -->
-                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-4">
-                    <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
-                        <i data-lucide="file-text" class="w-4 h-4"></i> My Notes & Review
-                    </div>
-                    <div id="detailNotesList" class="divide-y divide-slate-100"></div>
-                    <button onclick="openAddNoteModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#5A4FCF] text-[#5A4FCF] text-xs font-medium hover:bg-[#EFEFFB] transition-colors">
-                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Note
-                    </button>
-                </div>
-
-                <!-- Card 5: Characters -->
-                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
-                            <i data-lucide="users" class="w-4 h-4"></i> Characters
-                        </div>
-                        <button onclick="openAddCharacterModal()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#5A4FCF] text-[#5A4FCF] text-xs font-medium hover:bg-[#EFEFFB] transition-colors">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Character
-                        </button>
-                    </div>
-                    <div id="detailCharactersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-                </div>
-            </div>
-
-            <!-- VIEW 3: GENERIC DIRECTORY VIEW -->
-            <div id="view-directory" class="hidden space-y-6">
-                <div class="flex items-center justify-between">
-                    <h1 id="directoryTitle" class="text-2xl font-bold text-slate-800">Library</h1>
-                    <button onclick="openAddBookModal()" class="px-4 py-2 rounded-full bg-[#5A4FCF] text-white text-xs font-medium hover:bg-[#483DB8] transition-colors flex items-center gap-1.5">
+                    <button onclick="openAddBookModal()" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
                         <i data-lucide="plus" class="w-4 h-4"></i> New Read
                     </button>
-                </div>
-                <div id="directoryContent" class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100"></div>
+                    <button onclick="navigate('library')" id="nav-library" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
+                        <i data-lucide="book" class="w-4 h-4"></i> Library
+                    </button>
+                    <button onclick="navigate('authors')" id="nav-authors" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
+                        <i data-lucide="user" class="w-4 h-4"></i> Authors
+                    </button>
+                    <button onclick="navigate('artists')" id="nav-artists" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
+                        <i data-lucide="pen-tool" class="w-4 h-4"></i> Artists
+                    </button>
+                    <button onclick="navigate('characters')" id="nav-characters" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
+                        <i data-lucide="users" class="w-4 h-4"></i> Characters
+                    </button>
+                    <button onclick="navigate('genre')" id="nav-genre" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
+                        <i data-lucide="shapes" class="w-4 h-4"></i> Genre
+                    </button>
+                    <button onclick="navigate('tags')" id="nav-tags" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
+                        <i data-lucide="tag" class="w-4 h-4"></i> Tags
+                    </button>
+                    <button onclick="navigate('reviews')" id="nav-reviews" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
+                        <i data-lucide="star" class="w-4 h-4"></i> Reviews
+                    </button>
+                </nav>
             </div>
 
-        </main>
+            <!-- Bottom Profile & Logout -->
+            <div class="p-4 border-t border-slate-100 space-y-2">
+                <div class="flex items-center gap-3 px-2 py-1">
+                    <img id="userAvatar" src="" class="w-8 h-8 rounded-full bg-slate-200 object-cover">
+                    <div class="overflow-hidden">
+                        <p id="userName" class="text-xs font-semibold text-slate-800 truncate">Reader</p>
+                        <p id="userEmail" class="text-[10px] text-slate-400 truncate">reader@email.com</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> Keluar (Logout)
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col h-screen overflow-hidden">
+            
+            <!-- Top Header -->
+            <header class="h-16 bg-[#F4F5F9] px-4 lg:px-8 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3 w-full max-w-md">
+                    <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-white text-slate-600 lg:hidden shadow-sm">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div class="relative w-full">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="globalSearch" onkeyup="handleSearch(this.value)" placeholder="Search title / author / artist / character" 
+                               class="w-full bg-white text-sm rounded-full pl-10 pr-4 py-2 border border-slate-200/60 focus:outline-none focus:border-[#5A4FCF] shadow-xs placeholder:text-slate-400">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 ml-4">
+                    <img id="headerUserAvatar" src="" class="w-8 h-8 rounded-full bg-slate-200 object-cover">
+                    <span id="headerUserName" class="text-sm font-medium text-slate-700 hidden sm:inline">Hi, Reader</span>
+                </div>
+            </header>
+
+            <!-- Dynamic Views Container -->
+            <main id="mainContent" class="flex-1 overflow-y-auto px-4 lg:px-8 pb-10 space-y-6">
+                
+                <!-- VIEW 1: DASHBOARD -->
+                <div id="view-dashboard" class="space-y-6">
+                    <h1 class="text-2xl font-bold text-slate-800">Hi, welcome back!</h1>
+
+                    <!-- Today's Update Section -->
+                    <section class="bg-white rounded-2xl p-5 lg:p-6 shadow-xs border border-slate-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-semibold text-slate-800">Today's Update!</h2>
+                            <button onclick="navigate('library')" class="text-xs font-medium text-[#5A4FCF] hover:underline">See all</button>
+                        </div>
+                        <div id="todaysUpdateGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
+                            <!-- Cards injected via JS -->
+                        </div>
+                    </section>
+
+                    <!-- Latest Read Section -->
+                    <section class="bg-white rounded-2xl p-5 lg:p-6 shadow-xs border border-slate-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-semibold text-slate-800">Latest Read</h2>
+                            <button onclick="navigate('library')" class="text-xs font-medium text-[#5A4FCF] hover:underline">See all</button>
+                        </div>
+                        <div id="latestReadGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
+                            <!-- Cards injected via JS -->
+                        </div>
+                    </section>
+
+                    <!-- Library Section with Filter Tabs -->
+                    <section class="bg-white rounded-2xl p-5 lg:p-6 shadow-xs border border-slate-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-semibold text-slate-800">Library</h2>
+                            <button onclick="navigate('library')" class="text-xs font-medium text-[#5A4FCF] hover:underline">See all</button>
+                        </div>
+                        
+                        <!-- Filter Pills -->
+                        <div class="flex items-center gap-2 overflow-x-auto pb-3 mb-3" id="libraryFilterTabs">
+                            <button onclick="filterDashboardLibrary('All')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-[#5A4FCF] text-white transition-colors">All</button>
+                            <button onclick="filterDashboardLibrary('Reading')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Reading</button>
+                            <button onclick="filterDashboardLibrary('TBR')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">TBR</button>
+                            <button onclick="filterDashboardLibrary('On Hold')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">On Hold</button>
+                            <button onclick="filterDashboardLibrary('Dropped')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Dropped</button>
+                            <button onclick="filterDashboardLibrary('Completed')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Completed</button>
+                            <button onclick="filterDashboardLibrary('End Season')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">End Season</button>
+                            <button onclick="filterDashboardLibrary('Hiatus')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Hiatus</button>
+                        </div>
+
+                        <div id="dashboardLibraryGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
+                            <!-- Cards injected via JS -->
+                        </div>
+                    </section>
+                </div>
+
+                <!-- VIEW 2: BOOK DETAIL -->
+                <div id="view-detail" class="hidden space-y-6">
+                    <!-- Breadcrumb & Actions -->
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <button onclick="navigate('dashboard')" class="hover:text-[#5A4FCF] flex items-center gap-1"><i data-lucide="home" class="w-3.5 h-3.5"></i></button>
+                            <span>/</span>
+                            <button onclick="navigate('library')" class="hover:text-[#5A4FCF]">Library</button>
+                            <span>/</span>
+                            <span class="font-semibold text-slate-800">Book Detail</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openEditCurrentBookModal()" class="flex items-center gap-2 px-4 py-2 rounded-full border border-[#5A4FCF] text-[#5A4FCF] text-xs font-medium hover:bg-[#EFEFFB] transition-colors">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Book
+                            </button>
+                            <button onclick="deleteCurrentBook()" class="p-2 rounded-full border border-rose-200 text-rose-500 hover:bg-rose-50 transition-colors" title="Delete Book">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hero Info Section -->
+                    <div class="flex flex-col sm:flex-row gap-6 items-start">
+                        <img id="detailCover" src="" alt="Cover" class="w-40 h-56 object-cover rounded-2xl shadow-md bg-slate-200 shrink-0">
+                        <div class="flex-1 space-y-3 w-full">
+                            <div class="flex items-center gap-2">
+                                <h1 id="detailTitle" class="text-2xl font-bold text-slate-800">Book Title</h1>
+                                <button onclick="toggleFavorite()" id="detailFavBtn" class="text-slate-400 hover:text-amber-400">
+                                    <i data-lucide="star" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-[80px_1fr] gap-y-1 text-xs">
+                                <span class="text-slate-400">Author</span>
+                                <span class="font-medium text-slate-700" id="detailAuthor">: -</span>
+                                <span class="text-slate-400">Artist</span>
+                                <span class="font-medium text-slate-700" id="detailArtist">: -</span>
+                            </div>
+
+                            <!-- Badges -->
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                <span id="detailReleaseStatus" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 uppercase">ONGOING</span>
+                                <span id="detailReadStatus" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFEFFB] text-[#5A4FCF] uppercase">READING</span>
+                            </div>
+
+                            <!-- Rating -->
+                            <div class="flex items-center gap-1.5 text-sm font-bold text-slate-800 pt-1">
+                                <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>
+                                <span id="detailRating">9/10</span>
+                            </div>
+
+                            <!-- Stats Row -->
+                            <div class="grid grid-cols-3 gap-4 pt-3 border-t border-slate-200/80 max-w-lg">
+                                <div class="flex items-start gap-2">
+                                    <i data-lucide="book-open" class="w-4 h-4 text-slate-400 mt-0.5"></i>
+                                    <div>
+                                        <p class="text-[11px] text-slate-400">Total Chapters</p>
+                                        <p class="text-xs font-bold text-slate-800" id="detailTotalCh">120</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-2">
+                                    <i data-lucide="bookmark" class="w-4 h-4 text-slate-400 mt-0.5"></i>
+                                    <div>
+                                        <p class="text-[11px] text-slate-400">Last Chapter Read</p>
+                                        <p class="text-xs font-bold text-slate-800" id="detailLastCh">45</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-2">
+                                    <i data-lucide="tag" class="w-4 h-4 text-slate-400 mt-0.5"></i>
+                                    <div>
+                                        <p class="text-[11px] text-slate-400">Category</p>
+                                        <p class="text-xs font-bold text-slate-800 truncate" id="detailCategoryShort">Romance</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 1: Reading Information -->
+                    <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-5">
+                        <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
+                            <i data-lucide="book-open" class="w-4 h-4"></i> Reading Information
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
+                                <div>
+                                    <p class="text-slate-400 text-[11px]">Added to Read</p>
+                                    <p class="font-semibold text-slate-700" id="detailAddedDate">-</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="calendar-clock" class="w-4 h-4 text-slate-400"></i>
+                                <div>
+                                    <p class="text-slate-400 text-[11px]">Last Read</p>
+                                    <p class="font-semibold text-slate-700" id="detailLastReadDate">-</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="play-circle" class="w-4 h-4 text-slate-400"></i>
+                                <div>
+                                    <p class="text-slate-400 text-[11px]">Start Reading</p>
+                                    <p class="font-semibold text-slate-700" id="detailStartDate">-</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-slate-400"></i>
+                                <div>
+                                    <p class="text-slate-400 text-[11px]">Finished Reading</p>
+                                    <p class="font-semibold text-slate-700" id="detailFinishDate">Not finished</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="pt-2 border-t border-slate-100">
+                            <div class="flex items-center justify-between text-xs mb-1.5">
+                                <div>
+                                    <span class="font-semibold text-slate-700">Reading Progress</span>
+                                    <span class="text-slate-400 ml-2" id="detailProgressText">45 / 120 chapters</span>
+                                </div>
+                                <span class="font-bold text-slate-800" id="detailProgressPercent">37.5%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="detailProgressBar" class="h-full bg-[#5A4FCF] rounded-full transition-all duration-300" style="width: 37.5%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Category & Tags -->
+                    <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-4">
+                        <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
+                            <i data-lucide="tag" class="w-4 h-4"></i> Category & Tags
+                        </div>
+                        <div class="space-y-3 text-xs">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-slate-500 w-20">Category:</span>
+                                <div id="detailGenresList" class="flex flex-wrap gap-2"></div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-slate-500 w-20">Tags:</span>
+                                <div id="detailTagsList" class="flex flex-wrap gap-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Reading Sources -->
+                    <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-4">
+                        <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
+                            <i data-lucide="link" class="w-4 h-4"></i> Reading Sources
+                        </div>
+                        <div id="detailSourcesList" class="divide-y divide-slate-100"></div>
+                        <button onclick="openAddSourceModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#5A4FCF] text-[#5A4FCF] text-xs font-medium hover:bg-[#EFEFFB] transition-colors">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Link Lainnya
+                        </button>
+                    </div>
+
+                    <!-- Card 4: My Notes & Review -->
+                    <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-4">
+                        <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
+                            <i data-lucide="file-text" class="w-4 h-4"></i> My Notes & Review
+                        </div>
+                        <div id="detailNotesList" class="divide-y divide-slate-100"></div>
+                        <button onclick="openAddNoteModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#5A4FCF] text-[#5A4FCF] text-xs font-medium hover:bg-[#EFEFFB] transition-colors">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Note
+                        </button>
+                    </div>
+
+                    <!-- Card 5: Characters -->
+                    <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
+                                <i data-lucide="users" class="w-4 h-4"></i> Characters
+                            </div>
+                            <button onclick="openAddCharacterModal()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#5A4FCF] text-[#5A4FCF] text-xs font-medium hover:bg-[#EFEFFB] transition-colors">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Character
+                            </button>
+                        </div>
+                        <div id="detailCharactersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    </div>
+                </div>
+
+                <!-- VIEW 3: GENERIC DIRECTORY VIEW -->
+                <div id="view-directory" class="hidden space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h1 id="directoryTitle" class="text-2xl font-bold text-slate-800">Library</h1>
+                        <button onclick="openAddBookModal()" class="px-4 py-2 rounded-full bg-[#5A4FCF] text-white text-xs font-medium hover:bg-[#483DB8] transition-colors flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i> New Read
+                        </button>
+                    </div>
+                    <div id="directoryContent" class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100"></div>
+                </div>
+
+            </main>
+        </div>
     </div>
 
     <!-- MODAL: ADD / EDIT BOOK -->
@@ -465,25 +497,6 @@
         </div>
     </div>
 
-    <!-- MODAL: FIREBASE CONFIG SETTINGS -->
-    <div id="settingsModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="font-bold text-lg text-slate-800">Pengaturan Database Firebase</h3>
-                <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-                Konfigurasi Firebase Anda sudah terpasang secara otomatis di dalam kode! Status koneksi database dapat dilihat di bawah ini.
-            </p>
-            <div id="firebaseStatusBadge" class="text-xs font-medium text-emerald-700 bg-emerald-50 p-2.5 rounded-xl">
-                Status: Terhubung ke Firebase Cloud Firestore!
-            </div>
-            <div class="flex justify-end">
-                <button onclick="closeModal('settingsModal')" class="px-5 py-2 rounded-xl bg-[#5A4FCF] text-white text-xs font-medium">Tutup</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white text-xs px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
         Pesan notifikasi
@@ -492,7 +505,7 @@
     <!-- Firebase SDK & Application Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
@@ -507,74 +520,102 @@
             appId: "1:655527118245:web:18a16b33ecdc1f2b10944c"
         };
 
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = 'reading-tracker-web';
+
         let books = [];
         let currentBookId = null;
         let currentDashboardFilter = 'All';
-        let db = null;
-        let auth = null;
         let currentUser = null;
-        const appId = 'reading-tracker-web';
+        let unsubscribeBooks = null;
 
-        async function initFirebase() {
-            try {
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
+        // Monitor Auth State
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('appContainer').classList.remove('hidden');
 
-                await signInAnonymously(auth);
-                currentUser = auth.currentUser;
+                // Update User Info in Sidebar & Header
+                const name = user.displayName || 'Reader';
+                const email = user.email || '';
+                const photo = user.avatar || user.photoURL || 'https://placehold.co/100x100?text=R';
 
-                const statusBadge = document.getElementById('firebaseStatusBadge');
-                if (statusBadge) {
-                    statusBadge.className = "text-xs font-medium text-emerald-700 bg-emerald-50 p-2.5 rounded-xl";
-                    statusBadge.textContent = "Status: Terhubung ke Firebase Cloud Firestore!";
-                }
+                document.getElementById('userName').textContent = name;
+                document.getElementById('userEmail').textContent = email;
+                document.getElementById('userAvatar').src = photo;
+                document.getElementById('headerUserName').textContent = `Hi, ${name.split(' ')[0]}`;
+                document.getElementById('headerUserAvatar').src = photo;
 
-                // Listen to real-time updates
-                const booksCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'books');
-                onSnapshot(booksCol, (snapshot) => {
-                    if (!snapshot.empty) {
-                        books = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    } else if (books.length === 0) {
-                        // Default initial mock books if database is empty
-                        books = [
-                            {
-                                id: 'book-1',
-                                title: 'The Villainess Lives Twice',
-                                type: 'Manhwa',
-                                author: 'Jooha',
-                                artist: 'Mint',
-                                releaseStatus: 'ONGOING',
-                                status: 'Reading',
-                                rating: 9,
-                                totalChapters: 120,
-                                lastChapter: 45,
-                                cover: 'https://placehold.co/300x420/DDD6FE/5A4FCF?text=The+Villainess',
-                                addedDate: '12 Jan 2026',
-                                lastReadDate: '02 Dec 2026',
-                                startDate: '20 Jan 2026',
-                                finishDate: 'Not finished',
-                                genres: ['Romance', 'Fantasy', 'Historical'],
-                                tags: ['Duke', 'Royalty', 'Reincarnation'],
-                                isNewUpdate: true,
-                                isFavorite: false,
-                                sources: [{ name: 'Source 1', url: 'https://example.com', isPrimary: true }],
-                                notes: [{ date: '02 Dec 2026', chapter: 45, text: 'Love the character development.' }],
-                                characters: [{ name: 'Female Lead', role: 'Main Character', avatar: 'https://placehold.co/100x100' }]
-                            }
-                        ];
-                    }
-                    refreshAllViews();
-                }, (error) => {
-                    console.error("Firestore error:", error);
-                });
-            } catch (err) {
-                console.error(err);
-                showToast("Gagal terhubung ke Firebase.");
+                loadUserBooks(user.uid);
+            } else {
+                currentUser = null;
+                if (unsubscribeBooks) unsubscribeBooks();
+                document.getElementById('appContainer').classList.add('hidden');
+                document.getElementById('loginScreen').classList.remove('hidden');
             }
-        }
+        });
 
-        initFirebase();
+        window.loginWithGoogle = async () => {
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+            } catch (error) {
+                console.error("Login Error:", error);
+                showToast("Gagal masuk dengan Google.");
+            }
+        };
+
+        window.logout = async () => {
+            try {
+                await signOut(auth);
+                showToast("Berhasil keluar.");
+            } catch (error) {
+                console.error("Logout Error:", error);
+            }
+        };
+
+        function loadUserBooks(uid) {
+            const booksCol = collection(db, 'artifacts', appId, 'users', uid, 'books');
+            unsubscribeBooks = onSnapshot(booksCol, (snapshot) => {
+                if (!snapshot.empty) {
+                    books = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                } else {
+                    // Default initial book if empty
+                    books = [
+                        {
+                            id: 'book-1',
+                            title: 'The Villainess Lives Twice',
+                            type: 'Manhwa',
+                            author: 'Jooha',
+                            artist: 'Mint',
+                            releaseStatus: 'ONGOING',
+                            status: 'Reading',
+                            rating: 9,
+                            totalChapters: 120,
+                            lastChapter: 45,
+                            cover: 'https://placehold.co/300x420/DDD6FE/5A4FCF?text=The+Villainess',
+                            addedDate: '12 Jan 2026',
+                            lastReadDate: '02 Dec 2026',
+                            startDate: '20 Jan 2026',
+                            finishDate: 'Not finished',
+                            genres: ['Romance', 'Fantasy', 'Historical'],
+                            tags: ['Duke', 'Royalty', 'Reincarnation'],
+                            isNewUpdate: true,
+                            isFavorite: false,
+                            sources: [{ name: 'Source 1', url: 'https://example.com', isPrimary: true }],
+                            notes: [{ date: '02 Dec 2026', chapter: 45, text: 'Love the character development.' }],
+                            characters: [{ name: 'Female Lead', role: 'Main Character', avatar: 'https://placehold.co/100x100' }]
+                        }
+                    ];
+                }
+                refreshAllViews();
+            }, (error) => {
+                console.error("Firestore error:", error);
+            });
+        }
 
         async function syncBookToCloud(bookObj) {
             if (db && currentUser) {
@@ -1043,7 +1084,6 @@
             m.classList.add('hidden');
             m.classList.remove('flex');
         };
-        window.openSettingsModal = () => openModal('settingsModal');
 
         function showToast(msg) {
             const t = document.getElementById('toast');
@@ -1061,7 +1101,6 @@
         }
 
         lucide.createIcons();
-        renderDashboard();
     </script>
 </body>
 </html>
