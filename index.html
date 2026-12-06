@@ -167,7 +167,7 @@
                 </section>
             </div>
 
-            <!-- VIEW 2: BOOK DETAIL (Matches Book Detail@2x.jpg) -->
+            <!-- VIEW 2: BOOK DETAIL -->
             <div id="view-detail" class="hidden space-y-6">
                 <!-- Breadcrumb & Actions -->
                 <div class="flex flex-wrap items-center justify-between gap-4">
@@ -318,9 +318,7 @@
                     <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
                         <i data-lucide="link" class="w-4 h-4"></i> Reading Sources
                     </div>
-                    <div id="detailSourcesList" class="divide-y divide-slate-100">
-                        <!-- Sources injected via JS -->
-                    </div>
+                    <div id="detailSourcesList" class="divide-y divide-slate-100"></div>
                     <button onclick="openAddSourceModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#5A4FCF] text-[#5A4FCF] text-xs font-medium hover:bg-[#EFEFFB] transition-colors">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Link Lainnya
                     </button>
@@ -331,9 +329,7 @@
                     <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
                         <i data-lucide="file-text" class="w-4 h-4"></i> My Notes & Review
                     </div>
-                    <div id="detailNotesList" class="divide-y divide-slate-100">
-                        <!-- Notes injected via JS -->
-                    </div>
+                    <div id="detailNotesList" class="divide-y divide-slate-100"></div>
                     <button onclick="openAddNoteModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#5A4FCF] text-[#5A4FCF] text-xs font-medium hover:bg-[#EFEFFB] transition-colors">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Note
                     </button>
@@ -349,13 +345,11 @@
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Character
                         </button>
                     </div>
-                    <div id="detailCharactersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <!-- Characters injected via JS -->
-                    </div>
+                    <div id="detailCharactersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                 </div>
             </div>
 
-            <!-- VIEW 3: GENERIC DIRECTORY VIEW (Library / Authors / Artists / Tags / etc) -->
+            <!-- VIEW 3: GENERIC DIRECTORY VIEW -->
             <div id="view-directory" class="hidden space-y-6">
                 <div class="flex items-center justify-between">
                     <h1 id="directoryTitle" class="text-2xl font-bold text-slate-800">Library</h1>
@@ -363,9 +357,7 @@
                         <i data-lucide="plus" class="w-4 h-4"></i> New Read
                     </button>
                 </div>
-                <div id="directoryContent" class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100">
-                    <!-- Content injected via JS -->
-                </div>
+                <div id="directoryContent" class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100"></div>
             </div>
 
         </main>
@@ -386,7 +378,7 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-medium text-slate-700 mb-1">Tipe (Manhwa/Novel/Manga)</label>
+                        <label class="block font-medium text-slate-700 mb-1">Tipe</label>
                         <select id="inputType" class="w-full border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-[#5A4FCF]">
                             <option value="Manhwa">Manhwa</option>
                             <option value="Novel">Novel</option>
@@ -432,7 +424,7 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block font-medium text-slate-700 mb-1">URL Gambar Cover (Opsional)</label>
+                    <label class="block font-medium text-slate-700 mb-1">URL Gambar Cover</label>
                     <input type="url" id="inputCover" placeholder="https://..." class="w-full border border-slate-200 rounded-xl px-3 py-2">
                 </div>
                 <div>
@@ -481,22 +473,13 @@
                 <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <p class="text-xs text-slate-600 leading-relaxed">
-                Tempelkan objek <b>firebaseConfig</b> dari Firebase Console Anda di bawah ini agar data tersimpan secara real-time di Cloud Firestore. Jika kosong, aplikasi akan berjalan dalam mode Demo.
+                Konfigurasi Firebase Anda sudah terpasang secara otomatis di dalam kode! Status koneksi database dapat dilihat di bawah ini.
             </p>
-            <textarea id="firebaseConfigInput" rows="7" placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "project-anda.firebaseapp.com",
-  "projectId": "project-anda",
-  "storageBucket": "project-anda.appspot.com",
-  "messagingSenderId": "123456",
-  "appId": "1:123456:web:abcdef"
-}' class="w-full font-mono text-xs border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-[#5A4FCF]"></textarea>
-            <div id="firebaseStatusBadge" class="text-xs font-medium text-amber-600 bg-amber-50 p-2.5 rounded-xl">
-                Status: Mode Demo (Data sementara di memori)
+            <div id="firebaseStatusBadge" class="text-xs font-medium text-emerald-700 bg-emerald-50 p-2.5 rounded-xl">
+                Status: Terhubung ke Firebase Cloud Firestore!
             </div>
-            <div class="flex justify-end gap-2">
-                <button onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-100">Tutup</button>
-                <button onclick="applyFirebaseConfig()" class="px-5 py-2 rounded-xl bg-[#5A4FCF] text-white text-xs font-medium hover:bg-[#483DB8]">Hubungkan Firebase</button>
+            <div class="flex justify-end">
+                <button onclick="closeModal('settingsModal')" class="px-5 py-2 rounded-xl bg-[#5A4FCF] text-white text-xs font-medium">Tutup</button>
             </div>
         </div>
     </div>
@@ -509,165 +492,36 @@
     <!-- Firebase SDK & Application Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
-        // 1. STATE & MOCK DATA (Untuk Tampilan Awal)
+        // KONFIGURASI FIREBASE ANDA
         // ==========================================
-        let books = [
-            {
-                id: 'book-1',
-                title: 'The Villainess Lives Twice',
-                type: 'Manhwa',
-                author: 'Jooha',
-                artist: 'Mint',
-                releaseStatus: 'ONGOING',
-                status: 'Reading',
-                rating: 9,
-                totalChapters: 120,
-                lastChapter: 45,
-                cover: 'https://placehold.co/300x420/DDD6FE/5A4FCF?text=The+Villainess',
-                addedDate: '12 Jan 2026',
-                lastReadDate: '02 Dec 2026',
-                startDate: '20 Jan 2026',
-                finishDate: 'Not finished',
-                genres: ['Romance', 'Fantasy', 'Historical'],
-                tags: ['Duke', 'Royalty', 'Reincarnation', 'Children', 'Political Intrigue'],
-                isNewUpdate: true,
-                isFavorite: false,
-                sources: [
-                    { name: 'Source 1', url: 'https://example.com', isPrimary: true },
-                    { name: 'Source 2', url: 'https://example.com', isPrimary: false }
-                ],
-                notes: [
-                    { date: '02 Dec 2026', chapter: 45, text: 'Love the character development in this chapter.' },
-                    { date: '25 Nov 2026', chapter: 38, text: 'The confrontation was so satisfying.' }
-                ],
-                characters: [
-                    { name: 'Female Lead', role: 'Main Character', avatar: 'https://placehold.co/100x100/FDE68A/92400E?text=FL' },
-                    { name: 'Male Lead', role: 'Main Character', avatar: 'https://placehold.co/100x100/CBD5E1/1E293B?text=ML' }
-                ]
-            },
-            {
-                id: 'book-2',
-                title: 'I Became The Stepmother of a Terminally Ill Child',
-                type: 'Manhwa',
-                author: 'Author A',
-                artist: 'Artist B',
-                releaseStatus: 'ONGOING',
-                status: 'Reading',
-                rating: 9.5,
-                totalChapters: 88,
-                lastChapter: 44,
-                cover: 'https://placehold.co/300x420/FCE7F3/9D174D?text=Stepmother',
-                addedDate: '10 Feb 2026',
-                lastReadDate: '05 Dec 2026',
-                startDate: '11 Feb 2026',
-                finishDate: 'Not finished',
-                genres: ['Romance', 'Family'],
-                tags: ['Childcare', 'Duke'],
-                isNewUpdate: true,
-                isFavorite: true,
-                sources: [{ name: 'Official Webtoon', url: 'https://webtoons.com', isPrimary: true }],
-                notes: [],
-                characters: []
-            },
-            {
-                id: 'book-3',
-                title: 'The Lady of The Wizard',
-                type: 'Novel',
-                author: 'Moonlight',
-                artist: 'Star',
-                releaseStatus: 'COMPLETED',
-                status: 'TBR',
-                rating: 8.5,
-                totalChapters: 120,
-                lastChapter: 119,
-                cover: 'https://placehold.co/300x420/4C1D95/EDE9FE?text=The+Wizard',
-                addedDate: '01 Mar 2026',
-                lastReadDate: '01 Dec 2026',
-                startDate: '02 Mar 2026',
-                finishDate: 'Not finished',
-                genres: ['Fantasy', 'Magic'],
-                tags: ['Wizard', 'Academy'],
-                isNewUpdate: true,
-                isFavorite: false,
-                sources: [],
-                notes: [],
-                characters: []
-            },
-            {
-                id: 'book-4',
-                title: 'Becoming A Family With The Duke and His Dear Son',
-                type: 'Manhwa',
-                author: 'Sora',
-                artist: 'Hana',
-                releaseStatus: 'ONGOING',
-                status: 'Reading',
-                rating: 9,
-                totalChapters: 67,
-                lastChapter: 66,
-                cover: 'https://placehold.co/300x420/FEF3C7/92400E?text=Dear+Son',
-                addedDate: '15 Apr 2026',
-                lastReadDate: '04 Dec 2026',
-                startDate: '16 Apr 2026',
-                finishDate: 'Not finished',
-                genres: ['Romance', 'Fantasy'],
-                tags: ['Contract Marriage', 'Cute Kid'],
-                isNewUpdate: true,
-                isFavorite: false,
-                sources: [],
-                notes: [],
-                characters: []
-            },
-            {
-                id: 'book-5',
-                title: 'I Married The Male Lead\'s Dad',
-                type: 'Manhua',
-                author: 'Rina',
-                artist: 'Kira',
-                releaseStatus: 'COMPLETED',
-                status: 'Completed',
-                rating: 10,
-                totalChapters: 98,
-                lastChapter: 98,
-                cover: 'https://placehold.co/300x420/CCFBF1/115E59?text=Male+Lead+Dad',
-                addedDate: '05 Jan 2026',
-                lastReadDate: '20 Nov 2026',
-                startDate: '05 Jan 2026',
-                finishDate: '20 Nov 2026',
-                genres: ['Romance', 'Drama'],
-                tags: ['Isekai', 'Family'],
-                isNewUpdate: false,
-                isFavorite: true,
-                sources: [],
-                notes: [],
-                characters: []
-            }
-        ];
+        const firebaseConfig = {
+            apiKey: "AIzaSyCcp0VviSKZbgWpIwq4MTkTVLYyFDW4k-4",
+            authDomain: "my-reading-db.firebaseapp.com",
+            projectId: "my-reading-db",
+            storageBucket: "my-reading-db.firebasestorage.app",
+            messagingSenderId: "655527118245",
+            appId: "1:655527118245:web:18a16b33ecdc1f2b10944c"
+        };
 
+        let books = [];
         let currentBookId = null;
         let currentDashboardFilter = 'All';
         let db = null;
         let auth = null;
         let currentUser = null;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'reading-tracker-web';
+        const appId = 'reading-tracker-web';
 
-        // ==========================================
-        // 2. FIREBASE INTEGRATION
-        // ==========================================
-        async function initFirebase(configObj) {
+        async function initFirebase() {
             try {
-                const app = initializeApp(configObj);
+                const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
+                await signInAnonymously(auth);
                 currentUser = auth.currentUser;
 
                 const statusBadge = document.getElementById('firebaseStatusBadge');
@@ -681,35 +535,46 @@
                 onSnapshot(booksCol, (snapshot) => {
                     if (!snapshot.empty) {
                         books = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    } else if (books.length === 0) {
+                        // Default initial mock books if database is empty
+                        books = [
+                            {
+                                id: 'book-1',
+                                title: 'The Villainess Lives Twice',
+                                type: 'Manhwa',
+                                author: 'Jooha',
+                                artist: 'Mint',
+                                releaseStatus: 'ONGOING',
+                                status: 'Reading',
+                                rating: 9,
+                                totalChapters: 120,
+                                lastChapter: 45,
+                                cover: 'https://placehold.co/300x420/DDD6FE/5A4FCF?text=The+Villainess',
+                                addedDate: '12 Jan 2026',
+                                lastReadDate: '02 Dec 2026',
+                                startDate: '20 Jan 2026',
+                                finishDate: 'Not finished',
+                                genres: ['Romance', 'Fantasy', 'Historical'],
+                                tags: ['Duke', 'Royalty', 'Reincarnation'],
+                                isNewUpdate: true,
+                                isFavorite: false,
+                                sources: [{ name: 'Source 1', url: 'https://example.com', isPrimary: true }],
+                                notes: [{ date: '02 Dec 2026', chapter: 45, text: 'Love the character development.' }],
+                                characters: [{ name: 'Female Lead', role: 'Main Character', avatar: 'https://placehold.co/100x100' }]
+                            }
+                        ];
                     }
                     refreshAllViews();
                 }, (error) => {
                     console.error("Firestore error:", error);
-                    showToast("Gagal menyinkronkan data Firebase.");
                 });
-
-                showToast("Berhasil terhubung ke Firebase!");
             } catch (err) {
                 console.error(err);
-                showToast("Konfigurasi Firebase tidak valid!");
+                showToast("Gagal terhubung ke Firebase.");
             }
         }
 
-        // Cek jika environment menyediakan config otomatis
-        if (typeof __firebase_config !== 'undefined') {
-            initFirebase(JSON.parse(__firebase_config));
-        }
-
-        window.applyFirebaseConfig = () => {
-            const raw = document.getElementById('firebaseConfigInput').value.trim();
-            try {
-                const parsed = JSON.parse(raw);
-                initFirebase(parsed);
-                closeModal('settingsModal');
-            } catch (e) {
-                showToast("Format JSON tidak valid. Pastikan tanda kutip benar.");
-            }
-        };
+        initFirebase();
 
         async function syncBookToCloud(bookObj) {
             if (db && currentUser) {
@@ -733,9 +598,6 @@
             }
         }
 
-        // ==========================================
-        // 3. RENDER FUNCTIONS
-        // ==========================================
         function createBookCard(book, mode = 'progress') {
             const percent = Math.min(100, Math.round((book.lastChapter / (book.totalChapters || 1)) * 100));
             const fallbackImg = `https://placehold.co/300x420/E2E8F0/475569?text=${encodeURIComponent(book.title.substring(0, 12))}`;
@@ -745,8 +607,6 @@
                     <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-slate-100 mb-2 shadow-xs">
                         <img src="${book.cover || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="${book.title}" 
                              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                        
-                        <!-- Top Badges -->
                         <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1">
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/90 text-slate-800 backdrop-blur-xs shadow-xs">
                                 ${book.type || 'Manhwa'}
@@ -754,11 +614,9 @@
                             ${mode === 'update' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#5A4FCF] text-white shadow-xs">NEW</span>` : ''}
                         </div>
                     </div>
-
                     <h3 class="text-xs font-semibold text-slate-800 line-clamp-2 leading-snug group-hover:text-[#5A4FCF] transition-colors">
                         ${book.title}
                     </h3>
-
                     ${mode === 'update' ? `
                         <p class="text-[11px] text-slate-400 mt-1">Ch. ${book.totalChapters}</p>
                     ` : mode === 'progress' ? `
@@ -781,18 +639,15 @@
                 (b.artist && b.artist.toLowerCase().includes(q))
             );
 
-            // 1. Today's Update
             const updates = filtered.filter(b => b.isNewUpdate);
             document.getElementById('todaysUpdateGrid').innerHTML = updates.length 
                 ? updates.map(b => createBookCard(b, 'update')).join('')
                 : `<p class="text-xs text-slate-400 col-span-full py-4">Belum ada update hari ini.</p>`;
 
-            // 2. Latest Read
             document.getElementById('latestReadGrid').innerHTML = filtered.length
                 ? filtered.slice(0, 8).map(b => createBookCard(b, 'progress')).join('')
                 : `<p class="text-xs text-slate-400 col-span-full py-4">Belum ada riwayat bacaan.</p>`;
 
-            // 3. Library Section with Tabs
             const libFiltered = currentDashboardFilter === 'All' 
                 ? filtered 
                 : filtered.filter(b => b.status === currentDashboardFilter);
@@ -807,12 +662,10 @@
             if (!book) return;
             currentBookId = id;
 
-            // Switch views
             document.getElementById('view-dashboard').classList.add('hidden');
             document.getElementById('view-directory').classList.add('hidden');
             document.getElementById('view-detail').classList.remove('hidden');
 
-            // Populate Info
             const fallbackImg = `https://placehold.co/300x420/DDD6FE/5A4FCF?text=${encodeURIComponent(book.title.substring(0, 12))}`;
             document.getElementById('detailCover').src = book.cover || fallbackImg;
             document.getElementById('detailTitle').textContent = book.title;
@@ -825,11 +678,9 @@
             document.getElementById('detailLastCh').textContent = book.lastChapter || 0;
             document.getElementById('detailCategoryShort').textContent = (book.genres && book.genres.join(' · ')) || '-';
 
-            // Favorite Icon
             const favBtn = document.getElementById('detailFavBtn');
             favBtn.innerHTML = `<i data-lucide="star" class="w-5 h-5 ${book.isFavorite ? 'fill-amber-400 text-amber-400' : ''}"></i>`;
 
-            // Reading Dates & Progress
             document.getElementById('detailAddedDate').textContent = book.addedDate || '-';
             document.getElementById('detailLastReadDate').textContent = book.lastReadDate || '-';
             document.getElementById('detailStartDate').textContent = book.startDate || '-';
@@ -840,7 +691,6 @@
             document.getElementById('detailProgressPercent').textContent = `${pct}%`;
             document.getElementById('detailProgressBar').style.width = `${pct}%`;
 
-            // Genres & Tags
             document.getElementById('detailGenresList').innerHTML = (book.genres || []).map(g => 
                 `<span class="px-3 py-1 rounded-full bg-[#EFEFFB] text-[#5A4FCF] font-medium">${g}</span>`
             ).join('') || '<span class="text-slate-400">-</span>';
@@ -849,8 +699,7 @@
                 `<span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">${t}</span>`
             ).join('') || '<span class="text-slate-400">-</span>';
 
-            // Sources
-            document.getElementById('detailSourcesList').innerHTML = (book.sources || []).map((s, idx) => `
+            document.getElementById('detailSourcesList').innerHTML = (book.sources || []).map((s) => `
                 <div class="py-2.5 flex items-center justify-between text-xs">
                     <div class="flex items-center gap-2">
                         <i data-lucide="globe" class="w-4 h-4 text-slate-400"></i>
@@ -863,7 +712,6 @@
                 </div>
             `).join('') || `<p class="text-xs text-slate-400 py-2">Belum ada link sumber bacaan.</p>`;
 
-            // Notes
             document.getElementById('detailNotesList').innerHTML = (book.notes || []).map((n, idx) => `
                 <div class="py-3 flex items-start justify-between gap-4 text-xs">
                     <div class="space-y-1">
@@ -879,10 +727,9 @@
                 </div>
             `).join('') || `<p class="text-xs text-slate-400 py-2">Belum ada catatan.</p>`;
 
-            // Characters
             document.getElementById('detailCharactersGrid').innerHTML = (book.characters || []).map(c => `
                 <div class="flex items-center gap-3 p-3 rounded-xl border border-slate-100 bg-slate-50/50">
-                    <img src="${c.avatar || 'https://placehold.co/80x80/E2E8F0/475569?text=Char'}" class="w-12 h-12 rounded-lg object-cover bg-slate-200">
+                    <img src="${c.avatar || 'https://placehold.co/80x80'}" class="w-12 h-12 rounded-lg object-cover bg-slate-200">
                     <div>
                         <p class="text-xs font-bold text-slate-800">${c.name}</p>
                         <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#EFEFFB] text-[#5A4FCF] text-[10px] font-medium">${c.role}</span>
@@ -894,11 +741,7 @@
             document.getElementById('mainContent').scrollTop = 0;
         };
 
-        // ==========================================
-        // 4. NAVIGATION & INTERACTIONS
-        // ==========================================
         window.navigate = (page) => {
-            // Update active nav style
             document.querySelectorAll('.nav-item').forEach(el => {
                 el.classList.remove('bg-[#EFEFFB]', 'text-[#5A4FCF]');
                 el.classList.add('text-slate-500');
@@ -909,7 +752,6 @@
                 activeNav.classList.remove('text-slate-500');
             }
 
-            // Close mobile sidebar
             document.getElementById('sidebar').classList.add('-translate-x-full');
             document.getElementById('sidebarOverlay').classList.add('hidden');
 
@@ -996,18 +838,13 @@
             renderDashboard(document.getElementById('globalSearch').value);
         };
 
-        window.handleSearch = (val) => {
-            renderDashboard(val);
-        };
+        window.handleSearch = (val) => renderDashboard(val);
 
         window.toggleSidebar = () => {
             document.getElementById('sidebar').classList.toggle('-translate-x-full');
             document.getElementById('sidebarOverlay').classList.toggle('hidden');
         };
 
-        // ==========================================
-        // 5. CRUD OPERATIONS (ADD, EDIT, DELETE)
-        // ==========================================
         window.openAddBookModal = () => {
             document.getElementById('bookModalTitle').textContent = 'Add New Read';
             document.getElementById('bookForm').reset();
@@ -1100,13 +937,12 @@
             openBookDetail(book.id);
         };
 
-        // Sub-items (Sources, Notes, Characters)
         window.openAddSourceModal = () => {
             document.getElementById('subModalTitle').textContent = 'Tambah Link Sumber Bacaan';
             document.getElementById('subItemType').value = 'source';
             document.getElementById('subItemFields').innerHTML = `
                 <div>
-                    <label class="block font-medium text-slate-700 mb-1">Nama Sumber (Contoh: Webtoon / Tapas)</label>
+                    <label class="block font-medium text-slate-700 mb-1">Nama Sumber (Contoh: Webtoon)</label>
                     <input type="text" id="subField1" required class="w-full border border-slate-200 rounded-xl px-3 py-2">
                 </div>
                 <div>
@@ -1142,7 +978,7 @@
                     <input type="text" id="subField1" required class="w-full border border-slate-200 rounded-xl px-3 py-2">
                 </div>
                 <div>
-                    <label class="block font-medium text-slate-700 mb-1">Peran (Contoh: Main Character)</label>
+                    <label class="block font-medium text-slate-700 mb-1">Peran</label>
                     <input type="text" id="subField2" value="Main Character" required class="w-full border border-slate-200 rounded-xl px-3 py-2">
                 </div>
                 <div>
@@ -1197,7 +1033,6 @@
             openBookDetail(book.id);
         };
 
-        // Modal & Toast Helpers
         window.openModal = (id) => {
             const m = document.getElementById(id);
             m.classList.remove('hidden');
@@ -1225,7 +1060,6 @@
             }
         }
 
-        // Initial Render
         lucide.createIcons();
         renderDashboard();
     </script>
