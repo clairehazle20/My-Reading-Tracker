@@ -443,7 +443,7 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-        const appId = "reading-tracker-v1";
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'reading-tracker-v1';
 
         let currentUser = null;
         let books = [];
@@ -477,7 +477,6 @@
         };
 
         onAuthStateChanged(auth, async (user) => {
-            // Bersihkan listener akun sebelumnya agar data tidak saling tercampur
             if (unsubscribeBooks) {
                 unsubscribeBooks();
                 unsubscribeBooks = null;
@@ -493,7 +492,6 @@
                 document.getElementById('userGreeting').textContent = `Hi, ${user.displayName || 'Reader'}`;
                 if (user.photoURL) document.getElementById('userAvatar').src = user.photoURL;
                 
-                // DATA ISOLATION PATH: Berdasarkan UID akun Google yang sedang aktif saja
                 loadUserBooks(user.uid);
             } else {
                 currentUser = null;
