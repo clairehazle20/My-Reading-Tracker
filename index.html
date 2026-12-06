@@ -499,16 +499,15 @@
         });
 
         function loadUserBooks(uid) {
-            // Path koleksi database dipisahkan mutlak berdasarkan UID akun masing-masing pengguna
+            // Path koleksi database dipisahkan mutlak 100% berdasarkan UID akun masing-masing pengguna
             const booksCol = collection(db, 'artifacts', appId, 'users', uid, 'books');
             if (unsubscribeBooks) unsubscribeBooks();
 
             unsubscribeBooks = onSnapshot(booksCol, (snapshot) => {
                 books = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
-                // Jika user baru belum punya buku sama sekali, berikan data bawaan awal
-                if (books.length === 0 && !localStorage.getItem('initialized_' + uid)) {
-                    localStorage.setItem('initialized_' + uid, 'true');
+                // Jika user baru sama sekali belum punya data buku di Firestore-nya sendiri, beri 1 contoh buku bawaan
+                if (books.length === 0) {
                     const defaultBook = {
                         id: 'book-1',
                         title: 'The Villainess Lives Twice',
