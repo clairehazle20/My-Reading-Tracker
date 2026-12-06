@@ -438,7 +438,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         // Konfigurasi Firebase Anda
         const firebaseConfig = {
@@ -480,15 +480,13 @@
                 books = [];
                 currentBookId = null;
                 await signOut(auth);
-                // Paksa pembersihan total cache browser dan reload ke halaman awal login
                 window.location.href = window.location.pathname;
             } catch (error) {
                 console.error("Logout Error:", error);
             }
         };
 
-        onAuthStateChanged(auth, (user) => {
-            // Bersihkan listener Firestore sebelumnya secara mutlak
+        onAuthStateChanged(auth, async (user) => {
             if (unsubscribeBooks) {
                 unsubscribeBooks();
                 unsubscribeBooks = null;
@@ -496,13 +494,14 @@
 
             if (user) {
                 currentUser = user;
-                books = []; // Kosongkan array data agar memori bersih dari akun sebelumnya
+                books = [];
                 
                 document.getElementById('loginScreen').classList.add('hidden');
                 document.getElementById('mainApp').classList.remove('hidden');
                 document.getElementById('userGreeting').textContent = `Hi, ${user.displayName || 'Reader'}`;
                 if (user.photoURL) document.getElementById('userAvatar').src = user.photoURL;
                 
+                await checkAndInitUserBooks(user.uid);
                 loadUserBooks(user.uid);
             } else {
                 currentUser = null;
@@ -514,15 +513,12 @@
             lucide.createIcons();
         });
 
-        function loadUserBooks(uid) {
-            // PATH FIRESTORE PRIVAT KETAT: Menggunakan uid akun aktif sehingga Email A & Email B mutlak terpisah
+        async function checkAndInitUserBooks(uid) {
             const booksCol = collection(db, 'artifacts', appId, 'users', uid, 'books');
-            
-            unsubscribeBooks = onSnapshot(booksCol, (snapshot) => {
-                books = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-
-                // Jika user ini belum punya data buku sama sekali di database pribadinya, berikan data awal
-                if (books.length === 0) {
+            try {
+                const snapshot = await getDocs(booksCol);
+                // Hanya berikan data default jika koleksi buku user ini benar-benar kosong (pertama kali login seumur hidup)
+                if (snapshot.empty) {
                     const defaultBook = {
                         id: 'book-' + Date.now(),
                         title: 'The Villainess Lives Twice',
@@ -547,12 +543,22 @@
                         notes: [{ date: '02 Dec 2026', chapter: 45, text: 'Love the character development.' }],
                         characters: [{ name: 'Female Lead', role: 'Main Character', avatar: 'https://placehold.co/100x100' }]
                     };
-                    syncBookToCloud(defaultBook);
-                } else {
-                    refreshAllViews();
+                    const docRef = doc(db, 'artifacts', appId, 'users', uid, 'books', defaultBook.id);
+                    await setDoc(docRef, defaultBook);
                 }
+            } catch (e) {
+                console.error("Init check error:", e);
+            }
+        }
+
+        function loadUserBooks(uid) {
+            const booksCol = collection(db, 'artifacts', appId, 'users', uid, 'books');
+            
+            unsubscribeBooks = onSnapshot(booksCol, (snapshot) => {
+                books = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                refreshAllViews();
             }, (error) => {
-                console.error("Firestore error:", error);
+                console.error("Firestore snapshot error:", error);
             });
         }
 
