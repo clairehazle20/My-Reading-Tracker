@@ -122,6 +122,8 @@
                             <h3 class="font-bold text-sm text-slate-800">Today's Update!</h3>
                             <span class="text-xs text-[#5A4FCF] font-semibold cursor-pointer hover:underline">See all</span>
                         </div>
+                        <!-- PILIHAN HARI -->
+                        <div id="updateDayTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
                         <div id="todaysUpdateGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4">
                             <!-- Rendered via JS -->
                         </div>
@@ -252,6 +254,12 @@
                                 <p class="text-slate-400">Last Read</p>
                                 <p id="detailLastReadDate" class="font-semibold text-slate-800 mt-1">-</p>
                             </div>
+                        </div>
+
+                        <!-- JADWAL UPDATE -->
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
+                            <p class="text-slate-400">Update Schedule</p>
+                            <div id="detailUpdateDays" class="flex flex-wrap gap-1.5 mt-1.5"></div>
                         </div>
 
                         <div class="space-y-1.5 pt-2">
@@ -426,10 +434,23 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 pt-2">
-                    <input type="checkbox" id="inputIsNewUpdate" class="w-4 h-4 rounded text-[#5A4FCF]">
-                    <label for="inputIsNewUpdate" class="font-medium text-slate-700">Tandai sebagai Today's Update</label>
+                <!-- JADWAL UPDATE -->
+                <div class="pt-2 border-t border-slate-100 space-y-3">
+                    <div>
+                        <p class="font-bold text-slate-800 text-xs">Update Schedule</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Pilih hari saat bacaan ini update (boleh lebih dari satu).</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <label class="cursor-pointer"><input type="checkbox" name="updateDay" value="1" class="peer hidden"><span class="inline-block px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 peer-checked:bg-[#5A4FCF] peer-checked:text-white transition-colors">Senin</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="updateDay" value="2" class="peer hidden"><span class="inline-block px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 peer-checked:bg-[#5A4FCF] peer-checked:text-white transition-colors">Selasa</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="updateDay" value="3" class="peer hidden"><span class="inline-block px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 peer-checked:bg-[#5A4FCF] peer-checked:text-white transition-colors">Rabu</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="updateDay" value="4" class="peer hidden"><span class="inline-block px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 peer-checked:bg-[#5A4FCF] peer-checked:text-white transition-colors">Kamis</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="updateDay" value="5" class="peer hidden"><span class="inline-block px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 peer-checked:bg-[#5A4FCF] peer-checked:text-white transition-colors">Jumat</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="updateDay" value="6" class="peer hidden"><span class="inline-block px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 peer-checked:bg-[#5A4FCF] peer-checked:text-white transition-colors">Sabtu</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="updateDay" value="0" class="peer hidden"><span class="inline-block px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 peer-checked:bg-[#5A4FCF] peer-checked:text-white transition-colors">Minggu</span></label>
+                    </div>
                 </div>
+
                 <div class="pt-4 flex justify-end gap-3">
                     <button type="button" onclick="closeModal('bookModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl">Batal</button>
                     <button type="submit" class="px-5 py-2 bg-[#5A4FCF] hover:bg-[#4b41ad] text-white font-semibold rounded-xl shadow-md shadow-[#5A4FCF]/30">Simpan Buku</button>
@@ -496,6 +517,12 @@
         let currentDirectory = { type: null, value: null };
         let directoryItems = [];
 
+        // ===== Jadwal update (0 = Minggu, 1 = Senin, ... 6 = Sabtu) =====
+        const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // urutan tampilan: Senin dulu
+        const DAY_SHORT = { 0: 'Min', 1: 'Sen', 2: 'Sel', 3: 'Rab', 4: 'Kam', 5: 'Jum', 6: 'Sab' };
+        const DAY_FULL = { 0: 'Minggu', 1: 'Senin', 2: 'Selasa', 3: 'Rabu', 4: 'Kamis', 5: 'Jumat', 6: 'Sabtu' };
+        let selectedUpdateDay = new Date().getDay();
+
         // Mengamankan teks sebelum dimasukkan ke HTML
         const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -532,12 +559,13 @@
             books = [];
             currentBookId = null;
             libraryFilter = 'All';
+            selectedUpdateDay = new Date().getDay();
             currentDirectory = { type: null, value: null };
             directoryItems = [];
 
-            ['todaysUpdateGrid', 'latestReadGrid', 'dashboardLibraryGrid', 'directoryContent',
+            ['todaysUpdateGrid', 'updateDayTabs', 'latestReadGrid', 'dashboardLibraryGrid', 'directoryContent',
              'detailSourcesList', 'detailNotesList', 'detailCharactersGrid',
-             'detailGenresList', 'detailTagsList'].forEach(id => {
+             'detailGenresList', 'detailTagsList', 'detailUpdateDays'].forEach(id => {
                 document.getElementById(id).innerHTML = '';
             });
 
@@ -667,6 +695,12 @@
             `;
         }
 
+        // Dipanggil saat tombol hari di "Today's Update" diklik
+        window.setUpdateDay = (day) => {
+            selectedUpdateDay = day;
+            renderDashboard(document.getElementById('globalSearch').value);
+        };
+
         function renderDashboard(searchQuery = '') {
             const q = searchQuery.toLowerCase();
             const filtered = books.filter(b => 
@@ -675,10 +709,25 @@
                 (b.artist && b.artist.toLowerCase().includes(q))
             );
 
-            const updates = filtered.filter(b => b.isNewUpdate);
+            // Pilihan hari (hari ini diberi garis tepi)
+            const todayNum = new Date().getDay();
+            document.getElementById('updateDayTabs').innerHTML = DAY_ORDER.map(d => {
+                const active = d === selectedUpdateDay;
+                const isToday = d === todayNum;
+                return `<button onclick="setUpdateDay(${d})" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${active ? 'bg-[#5A4FCF] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'} ${isToday && !active ? 'ring-1 ring-[#5A4FCF]/50' : ''}">${DAY_SHORT[d]}${isToday ? ' •' : ''}</button>`;
+            }).join('');
+
+            // Buku yang update di hari terpilih (Completed dan Dropped tidak ditampilkan)
+            const updates = filtered.filter(b =>
+                (b.updateDays || []).includes(selectedUpdateDay) &&
+                b.status !== 'Completed' && b.status !== 'Dropped'
+            );
+            const emptyText = selectedUpdateDay === todayNum
+                ? 'Belum ada bacaan yang update hari ini.'
+                : `Belum ada bacaan yang update di hari ${DAY_FULL[selectedUpdateDay]}.`;
             document.getElementById('todaysUpdateGrid').innerHTML = updates.length 
                 ? updates.map(b => createBookCard(b, 'update')).join('')
-                : `<p class="text-xs text-slate-400 col-span-full py-4">Belum ada update hari ini.</p>`;
+                : `<p class="text-xs text-slate-400 col-span-full py-4">${emptyText}</p>`;
 
             document.getElementById('latestReadGrid').innerHTML = filtered.length
                 ? filtered.slice(0, 8).map(b => createBookCard(b, 'progress')).join('')
@@ -722,6 +771,12 @@
             document.getElementById('detailStartDate').textContent = formatDate(book.startDate);
             document.getElementById('detailFinishDate').textContent = formatDate(book.finishDate);
             document.getElementById('detailLastReadDate').textContent = formatDate(book.lastReadDate);
+
+            // Jadwal update
+            const days = DAY_ORDER.filter(d => (book.updateDays || []).includes(d));
+            document.getElementById('detailUpdateDays').innerHTML = days.length
+                ? days.map(d => `<span class="px-3 py-1 rounded-full bg-[#EFEFFB] text-[#5A4FCF] font-semibold">${DAY_FULL[d]}</span>`).join('')
+                : '<span class="text-slate-500 font-semibold">Belum diatur</span>';
 
             const pct = Math.min(100, ((book.lastChapter / (book.totalChapters || 1)) * 100)).toFixed(1);
             document.getElementById('detailProgressText').textContent = `${book.lastChapter} / ${book.totalChapters} chapters`;
@@ -982,7 +1037,9 @@
             document.getElementById('inputStartDate').value = toInputDate(book.startDate);
             document.getElementById('inputFinishDate').value = toInputDate(book.finishDate);
             document.getElementById('inputLastReadDate').value = toInputDate(book.lastReadDate);
-            document.getElementById('inputIsNewUpdate').checked = !!book.isNewUpdate;
+            document.querySelectorAll('input[name="updateDay"]').forEach(cb => {
+                cb.checked = (book.updateDays || []).includes(Number(cb.value));
+            });
             openModal('bookModal');
         };
 
@@ -1002,6 +1059,10 @@
                 return;
             }
 
+            // Hari-hari update yang dicentang
+            const updateDays = [...document.querySelectorAll('input[name="updateDay"]:checked')]
+                .map(cb => Number(cb.value));
+
             const bookData = {
                 id,
                 title: document.getElementById('inputTitle').value,
@@ -1015,7 +1076,7 @@
                 cover: document.getElementById('inputCover').value,
                 genres: document.getElementById('inputGenres').value.split(',').map(s => s.trim()).filter(Boolean),
                 tags: document.getElementById('inputTags').value.split(',').map(s => s.trim()).filter(Boolean),
-                isNewUpdate: document.getElementById('inputIsNewUpdate').checked,
+                updateDays,
                 releaseStatus: existing?.releaseStatus || 'ONGOING',
                 addedDate,
                 startDate,
