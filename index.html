@@ -462,6 +462,9 @@
         let currentDashboardFilter = 'All';
         let lastUid = null;
 
+        // Filter status untuk halaman Library di sidebar (terpisah dari filter dashboard)
+        let libraryFilter = 'All';
+
         // Status halaman directory (Authors/Artists/Genre/Tags) yang sedang dibuka
         let currentDirectory = { type: null, value: null };
         let directoryItems = [];
@@ -476,6 +479,7 @@
             if (unsubscribeBooks) { unsubscribeBooks(); unsubscribeBooks = null; }
             books = [];
             currentBookId = null;
+            libraryFilter = 'All';
             currentDirectory = { type: null, value: null };
             directoryItems = [];
 
@@ -757,6 +761,12 @@
             document.getElementById('mainContent').scrollTop = 0;
         };
 
+        // Dipanggil saat tombol status di halaman Library (sidebar) diklik
+        window.setLibraryFilter = (status) => {
+            libraryFilter = status;
+            renderDirectory('library');
+        };
+
         function renderDirectory(type, value = null) {
             currentDirectory = { type, value };
 
@@ -805,9 +815,26 @@
             document.getElementById('directoryTitle').textContent = titles[type] || 'Directory';
 
             if (type === 'library') {
-                container.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
-                    ${books.map(b => createBookCard(b, 'progress')).join('')}
-                </div>`;
+                const statuses = ['All', 'Reading', 'TBR', 'On Hold', 'Dropped', 'Completed'];
+                const list = libraryFilter === 'All' ? books : books.filter(b => b.status === libraryFilter);
+
+                container.innerHTML = `
+                    <div class="space-y-5">
+                        <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                            ${statuses.map(s => {
+                                const count = s === 'All' ? books.length : books.filter(b => b.status === s).length;
+                                const active = s === libraryFilter;
+                                return `<button onclick="setLibraryFilter('${s}')" class="lib-pill px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${active ? 'bg-[#5A4FCF] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                                    ${s} <span class="opacity-60">${count}</span>
+                                </button>`;
+                            }).join('')}
+                        </div>
+                        ${list.length
+                            ? `<div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
+                                    ${list.map(b => createBookCard(b, 'progress')).join('')}
+                               </div>`
+                            : `<p class="text-xs text-slate-400 py-4">Tidak ada bacaan di kategori "${escapeHtml(libraryFilter)}".</p>`}
+                    </div>`;
             } else if (type === 'authors' || type === 'artists') {
                 const key = type === 'authors' ? 'author' : 'artist';
                 const names = [...new Set(books.map(b => b[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
@@ -834,24 +861,24 @@
                     }).join('') || '<p class="text-xs text-slate-400">Belum ada data.</p>'}
                 </div>`;
             } else if (type === 'characters') {
-                const chars = books.flatMap(b => (b.characters || []).map(c => ({ ...c, bookTitle: b.title })));
+                const chars = books.flatMap(b => (b.characters || []).map(c => ({ ...c, bookTitle: b.title, bookId: b.id })));
                 container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    ${chars.map(c => `<div class="p-3 rounded-xl border border-slate-100 flex items-center gap-3">
-                        <img src="${c.avatar || 'https://placehold.co/80x80'}" class="w-12 h-12 rounded-lg object-cover">
-                        <div>
-                            <p class="text-xs font-bold text-slate-800">${c.name}</p>
-                            <p class="text-[11px] text-slate-400">${c.bookTitle}</p>
+                    ${chars.map(c => `<button onclick="openBookDetail('${c.bookId}')" class="w-full text-left p-3 rounded-xl border border-slate-100 flex items-center gap-3 hover:border-[#5A4FCF] hover:bg-[#EFEFFB]/40 transition-colors">
+                        <img src="${c.avatar || 'https://placehold.co/80x80'}" class="w-12 h-12 rounded-lg object-cover bg-slate-200 shrink-0">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-800">${escapeHtml(c.name)}</p>
+                            <p class="text-[11px] text-slate-400 truncate">${escapeHtml(c.bookTitle)}</p>
                         </div>
-                    </div>`).join('') || '<p class="text-xs text-slate-400">Belum ada karakter.</p>'}
+                    </button>`).join('') || '<p class="text-xs text-slate-400">Belum ada karakter.</p>'}
                 </div>`;
             } else if (type === 'reviews') {
-                const allNotes = books.flatMap(b => (b.notes || []).map(n => ({ ...n, bookTitle: b.title })));
+                const allNotes = books.flatMap(b => (b.notes || []).map(n => ({ ...n, bookTitle: b.title, bookId: b.id })));
                 container.innerHTML = `<div class="space-y-3">
-                    ${allNotes.map(n => `<div class="p-4 rounded-xl border border-slate-100 space-y-1">
-                        <p class="text-xs font-bold text-[#5A4FCF]">${n.bookTitle} (Ch. ${n.chapter})</p>
-                        <p class="text-xs text-slate-700">${n.text}</p>
-                        <p class="text-[10px] text-slate-400">${n.date}</p>
-                    </div>`).join('') || '<p class="text-xs text-slate-400">Belum ada ulasan.</p>'}
+                    ${allNotes.map(n => `<button onclick="openBookDetail('${n.bookId}')" class="block w-full text-left p-4 rounded-xl border border-slate-100 space-y-1 hover:border-[#5A4FCF] hover:bg-[#EFEFFB]/40 transition-colors">
+                        <p class="text-xs font-bold text-[#5A4FCF]">${escapeHtml(n.bookTitle)} (Ch. ${escapeHtml(n.chapter)})</p>
+                        <p class="text-xs text-slate-700">${escapeHtml(n.text)}</p>
+                        <p class="text-[10px] text-slate-400">${escapeHtml(n.date)}</p>
+                    </button>`).join('') || '<p class="text-xs text-slate-400">Belum ada ulasan.</p>'}
                 </div>`;
             }
         }
