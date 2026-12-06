@@ -3,713 +3,543 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nama WEB - Personal Reading Tracker</title>
-    <!-- Tailwind CSS -->
+    <title>Nama WEB - Reading Tracker</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #F4F5F9;
-            color: #1E293B;
-        }
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94A3B8;
-        }
+        body { font-family: 'Inter', sans-serif; }
     </style>
 </head>
-<body class="flex h-screen overflow-hidden antialiased">
+<body class="bg-[#F8F9FD] text-slate-800 antialiased selection:bg-[#5A4FCF] selection:text-white">
 
-    <!-- Mobile Sidebar Overlay -->
-    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-20 hidden lg:hidden"></div>
+    <!-- LOGIN SCREEN (Ditampilkan jika user belum login) -->
+    <div id="loginScreen" class="fixed inset-0 z-50 bg-[#F8F9FD] flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-xl border border-slate-100 text-center space-y-6">
+            <div class="w-16 h-16 bg-[#5A4FCF] text-white rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-[#5A4FCF]/30">
+                <i data-lucide="book-open" class="w-8 h-8"></i>
+            </div>
+            <div class="space-y-2">
+                <h1 class="text-2xl font-bold text-slate-800">Nama WEB Tracker</h1>
+                <p class="text-sm text-slate-500">Kelola perpustakaan bacaan, manhwa, dan novel favoritmu dengan aman dan privat.</p>
+            </div>
+            <button onclick="loginWithGoogle()" class="w-full py-3.5 px-4 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold rounded-2xl shadow-xs transition-all flex items-center justify-center gap-3">
+                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.95H1.2v3.15C3.18 21.32 7.23 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.25c-.25-.72-.38-1.5-.38-2.25s.13-1.53.38-2.25V6.6H1.2C.44 8.13 0 9.87 0 12s.44 3.87 1.2 5.4l4.08-3.15z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.23 0 3.18 2.68 1.2 6.6l4.08 3.15c.95-2.84 3.6-4.95 6.72-4.95z"/>
+                </svg>
+                Masuk dengan Akun Google
+            </button>
+        </div>
+    </div>
 
-    <!-- Sidebar -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-64 bg-white border-r border-slate-100 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
-        <div>
-            <!-- Logo -->
-            <div class="h-16 flex items-center gap-3 px-6">
-                <div class="w-8 h-8 rounded-lg bg-[#5A4FCF] flex items-center justify-center text-white font-bold shadow-sm">
-                    <i data-lucide="book-open" class="w-5 h-5"></i>
-                </div>
-                <span class="font-bold text-lg text-slate-800 tracking-tight">Nama WEB</span>
+    <!-- MAIN APP WRAPPER -->
+    <div id="mainApp" class="hidden flex h-screen overflow-hidden">
+        
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-100 flex flex-col transition-transform duration-300 transform -translate-x-full lg:translate-x-0">
+            <div class="p-6 flex items-center justify-between border-b border-slate-100">
+                <span class="text-lg font-bold text-slate-800 tracking-tight">Nama WEB</span>
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
             </div>
 
-            <!-- Navigation Menu -->
-            <nav class="px-4 py-4 space-y-1">
-                <button onclick="navigate('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-[#EFEFFB] text-[#5A4FCF] transition-colors">
-                    <i data-lucide="layout-grid" class="w-4 h-4"></i> Dashboard
+            <nav class="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
+                <button onclick="navigate('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-semibold bg-[#EFEFFB] text-[#5A4FCF] transition-colors">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
                 </button>
-                <button onclick="openAddBookModal()" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                    <i data-lucide="plus" class="w-4 h-4"></i> New Read
+                <button onclick="openAddBookModal()" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition-colors">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> New Read
                 </button>
-                <button onclick="navigate('library')" id="nav-library" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
+                <button onclick="navigate('library')" id="nav-library" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition-colors">
                     <i data-lucide="book" class="w-4 h-4"></i> Library
                 </button>
-                <button onclick="navigate('authors')" id="nav-authors" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                    <i data-lucide="user" class="w-4 h-4"></i> Authors
+                <button onclick="navigate('authors')" id="nav-authors" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition-colors">
+                    <i data-lucide="user-pen" class="w-4 h-4"></i> Authors
                 </button>
-                <button onclick="navigate('artists')" id="nav-artists" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                    <i data-lucide="pen-tool" class="w-4 h-4"></i> Artists
+                <button onclick="navigate('artists')" id="nav-artists" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition-colors">
+                    <i data-lucide="palette" class="w-4 h-4"></i> Artists
                 </button>
-                <button onclick="navigate('characters')" id="nav-characters" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
+                <button onclick="navigate('characters')" id="nav-characters" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition-colors">
                     <i data-lucide="users" class="w-4 h-4"></i> Characters
                 </button>
-                <button onclick="navigate('genre')" id="nav-genre" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                    <i data-lucide="shapes" class="w-4 h-4"></i> Genre
+                <button onclick="navigate('genre')" id="nav-genre" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition-colors">
+                    <i data-lucide="tag" class="w-4 h-4"></i> Genre
                 </button>
-                <button onclick="navigate('tags')" id="nav-tags" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                    <i data-lucide="tag" class="w-4 h-4"></i> Tags
+                <button onclick="navigate('tags')" id="nav-tags" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition-colors">
+                    <i data-lucide="hash" class="w-4 h-4"></i> Tags
                 </button>
-                <button onclick="navigate('reviews')" id="nav-reviews" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
+                <button onclick="navigate('reviews')" id="nav-reviews" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition-colors">
                     <i data-lucide="star" class="w-4 h-4"></i> Reviews
                 </button>
             </nav>
-        </div>
 
-        <!-- Bottom Settings -->
-        <div class="p-4 border-t border-slate-100">
-            <button onclick="openSettingsModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors">
-                <i data-lucide="settings" class="w-4 h-4"></i> Settings
-            </button>
-        </div>
-    </aside>
-
-    <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col h-screen overflow-hidden">
-        
-        <!-- Top Header -->
-        <header class="h-16 bg-[#F4F5F9] px-4 lg:px-8 flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-3 w-full max-w-md">
-                <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-white text-slate-600 lg:hidden shadow-sm">
-                    <i data-lucide="menu" class="w-5 h-5"></i>
+            <div class="p-4 border-t border-slate-100">
+                <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-semibold text-rose-500 hover:bg-rose-50 transition-colors">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> Keluar
                 </button>
-                <div class="relative w-full">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="globalSearch" onkeyup="handleSearch(this.value)" placeholder="Search title / author / artist / character" 
-                           class="w-full bg-white text-sm rounded-full pl-10 pr-4 py-2 border border-slate-200/60 focus:outline-none focus:border-[#5A4FCF] shadow-xs placeholder:text-slate-400">
-                </div>
             </div>
+        </aside>
 
-            <div class="flex items-center gap-3 ml-4">
-                <div class="w-8 h-8 rounded-full bg-pink-200 flex items-center justify-center text-pink-700 font-semibold text-xs">
-                    R
-                </div>
-                <span class="text-sm font-medium text-slate-700 hidden sm:inline">Hi, Reader</span>
-            </div>
-        </header>
+        <!-- SIDEBAR OVERLAY FOR MOBILE -->
+        <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/20 z-30 hidden lg:hidden"></div>
 
-        <!-- Dynamic Views Container -->
-        <main id="mainContent" class="flex-1 overflow-y-auto px-4 lg:px-8 pb-10 space-y-6">
+        <!-- MAIN CONTENT AREA -->
+        <div class="flex-1 flex flex-col lg:pl-64 h-screen overflow-hidden">
             
-            <!-- VIEW 1: DASHBOARD -->
-            <div id="view-dashboard" class="space-y-6">
-                <h1 class="text-2xl font-bold text-slate-800">Hi, welcome back!</h1>
+            <!-- HEADER -->
+            <header class="bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between z-20">
+                <div class="flex items-center gap-4 flex-1 max-w-xl">
+                    <button onclick="toggleSidebar()" class="lg:hidden text-slate-600">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                    <div class="relative w-full">
+                        <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                        <input type="text" id="globalSearch" oninput="handleSearch(this.value)" placeholder="Search title / author / artist / character" class="w-full bg-[#F8F9FD] border border-slate-200/80 rounded-full pl-10 pr-4 py-2 text-xs focus:outline-none focus:border-[#5A4FCF]">
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 pl-4">
+                    <span id="userGreeting" class="text-xs font-semibold text-slate-700 hidden sm:inline">Hi, Reader</span>
+                    <img id="userAvatar" src="https://placehold.co/40x40" class="w-9 h-9 rounded-full bg-slate-200 object-cover">
+                </div>
+            </header>
 
-                <!-- Today's Update Section -->
-                <section class="bg-white rounded-2xl p-5 lg:p-6 shadow-xs border border-slate-100">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="font-semibold text-slate-800">Today's Update!</h2>
-                        <button onclick="navigate('library')" class="text-xs font-medium text-[#5A4FCF] hover:underline">See all</button>
-                    </div>
-                    <div id="todaysUpdateGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
-                        <!-- Cards injected via JS -->
-                    </div>
-                </section>
-
-                <!-- Latest Read Section -->
-                <section class="bg-white rounded-2xl p-5 lg:p-6 shadow-xs border border-slate-100">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="font-semibold text-slate-800">Latest Read</h2>
-                        <button onclick="navigate('library')" class="text-xs font-medium text-[#5A4FCF] hover:underline">See all</button>
-                    </div>
-                    <div id="latestReadGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
-                        <!-- Cards injected via JS -->
-                    </div>
-                </section>
-
-                <!-- Library Section with Filter Tabs -->
-                <section class="bg-white rounded-2xl p-5 lg:p-6 shadow-xs border border-slate-100">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="font-semibold text-slate-800">Library</h2>
-                        <button onclick="navigate('library')" class="text-xs font-medium text-[#5A4FCF] hover:underline">See all</button>
-                    </div>
-                    
-                    <!-- Filter Pills -->
-                    <div class="flex items-center gap-2 overflow-x-auto pb-3 mb-3" id="libraryFilterTabs">
-                        <button onclick="filterDashboardLibrary('All')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-[#5A4FCF] text-white transition-colors">All</button>
-                        <button onclick="filterDashboardLibrary('Reading')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Reading</button>
-                        <button onclick="filterDashboardLibrary('TBR')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">TBR</button>
-                        <button onclick="filterDashboardLibrary('On Hold')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">On Hold</button>
-                        <button onclick="filterDashboardLibrary('Dropped')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Dropped</button>
-                        <button onclick="filterDashboardLibrary('Completed')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Completed</button>
-                        <button onclick="filterDashboardLibrary('End Season')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">End Season</button>
-                        <button onclick="filterDashboardLibrary('Hiatus')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Hiatus</button>
+            <!-- SCROLLABLE VIEWS CONTAINER -->
+            <main id="mainContent" class="flex-1 overflow-y-auto p-6 space-y-8">
+                
+                <!-- VIEW: DASHBOARD -->
+                <div id="view-dashboard" class="space-y-8">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800">Hi, welcome back!</h2>
                     </div>
 
-                    <div id="dashboardLibraryGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
-                        <!-- Cards injected via JS -->
+                    <!-- TODAY'S UPDATE -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-sm text-slate-800">Today's Update!</h3>
+                            <span class="text-xs text-[#5A4FCF] font-semibold cursor-pointer hover:underline">See all</span>
+                        </div>
+                        <div id="todaysUpdateGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4">
+                            <!-- Rendered via JS -->
+                        </div>
                     </div>
-                </section>
-            </div>
 
-            <!-- VIEW 2: BOOK DETAIL (Matches Book Detail@2x.jpg) -->
-            <div id="view-detail" class="hidden space-y-6">
-                <!-- Breadcrumb & Actions -->
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-2 text-xs text-slate-500">
-                        <button onclick="navigate('dashboard')" class="hover:text-[#5A4FCF] flex items-center gap-1"><i data-lucide="home" class="w-3.5 h-3.5"></i></button>
-                        <span>/</span>
-                        <button onclick="navigate('library')" class="hover:text-[#5A4FCF]">Library</button>
-                        <span>/</span>
-                        <span class="font-semibold text-slate-800">Book Detail</span>
+                    <!-- LATEST READ -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-sm text-slate-800">Latest Read</h3>
+                            <span class="text-xs text-[#5A4FCF] font-semibold cursor-pointer hover:underline">See all</span>
+                        </div>
+                        <div id="latestReadGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                            <!-- Rendered via JS -->
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="openEditCurrentBookModal()" class="flex items-center gap-2 px-4 py-2 rounded-full border border-[#5A4FCF] text-[#5A4FCF] text-xs font-medium hover:bg-[#EFEFFB] transition-colors">
-                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Book
-                        </button>
-                        <button onclick="deleteCurrentBook()" class="p-2 rounded-full border border-rose-200 text-rose-500 hover:bg-rose-50 transition-colors" title="Delete Book">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
+
+                    <!-- LIBRARY SECTION -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <h3 class="font-bold text-sm text-slate-800">Library</h3>
+                            <!-- STATUS FILTER PILLS -->
+                            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                                <button onclick="filterDashboardLibrary('All')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-[#5A4FCF] text-white transition-colors">All</button>
+                                <button onclick="filterDashboardLibrary('Reading')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Reading</button>
+                                <button onclick="filterDashboardLibrary('TBR')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">TBR</button>
+                                <button onclick="filterDashboardLibrary('On Hold')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">On Hold</button>
+                                <button onclick="filterDashboardLibrary('Dropped')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Dropped</button>
+                                <button onclick="filterDashboardLibrary('Completed')" class="filter-pill px-4 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Completed</button>
+                            </div>
+                        </div>
+                        <div id="dashboardLibraryGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-4 pt-2">
+                            <!-- Rendered via JS -->
+                        </div>
                     </div>
                 </div>
 
-                <!-- Hero Info Section -->
-                <div class="flex flex-col sm:flex-row gap-6 items-start">
-                    <img id="detailCover" src="" alt="Cover" class="w-40 h-56 object-cover rounded-2xl shadow-md bg-slate-200 shrink-0">
-                    <div class="flex-1 space-y-3 w-full">
+                <!-- VIEW: DIRECTORY / LIST -->
+                <div id="view-directory" class="hidden space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h2 id="directoryTitle" class="text-xl font-bold text-slate-800">Directory</h2>
+                        <button onclick="navigate('dashboard')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl">Kembali ke Dashboard</button>
+                    </div>
+                    <div id="directoryContent" class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- VIEW: BOOK DETAIL -->
+                <div id="view-detail" class="hidden space-y-6">
+                    <!-- BREADCRUMB & ACTIONS -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-xs text-slate-500 font-medium">
+                            <button onclick="navigate('dashboard')" class="hover:text-[#5A4FCF]">Home</button>
+                            <span>/</span>
+                            <span>Library</span>
+                            <span>/</span>
+                            <span class="text-slate-800 font-semibold">Book Detail</span>
+                        </div>
                         <div class="flex items-center gap-2">
-                            <h1 id="detailTitle" class="text-2xl font-bold text-slate-800">Book Title</h1>
-                            <button onclick="toggleFavorite()" id="detailFavBtn" class="text-slate-400 hover:text-amber-400">
-                                <i data-lucide="star" class="w-5 h-5"></i>
+                            <button onclick="openEditCurrentBookModal()" class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-xs">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i> Edit Book
+                            </button>
+                            <button onclick="deleteCurrentBook()" class="p-2 bg-white border border-rose-200 hover:bg-rose-50 text-rose-500 rounded-xl text-xs font-semibold shadow-xs">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
+                    </div>
 
-                        <div class="grid grid-cols-[80px_1fr] gap-y-1 text-xs">
-                            <span class="text-slate-400">Author</span>
-                            <span class="font-medium text-slate-700" id="detailAuthor">: -</span>
-                            <span class="text-slate-400">Artist</span>
-                            <span class="font-medium text-slate-700" id="detailArtist">: -</span>
-                        </div>
-
-                        <!-- Badges -->
-                        <div class="flex flex-wrap items-center gap-2 pt-1">
-                            <span id="detailReleaseStatus" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 uppercase">ONGOING</span>
-                            <span id="detailReadStatus" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFEFFB] text-[#5A4FCF] uppercase">READING</span>
-                        </div>
-
-                        <!-- Rating -->
-                        <div class="flex items-center gap-1.5 text-sm font-bold text-slate-800 pt-1">
-                            <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>
-                            <span id="detailRating">9/10</span>
-                        </div>
-
-                        <!-- Stats Row -->
-                        <div class="grid grid-cols-3 gap-4 pt-3 border-t border-slate-200/80 max-w-lg">
-                            <div class="flex items-start gap-2">
-                                <i data-lucide="book-open" class="w-4 h-4 text-slate-400 mt-0.5"></i>
+                    <!-- TOP INFO CARD -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs flex flex-col md:flex-row gap-6">
+                        <img id="detailCover" src="" class="w-full md:w-48 aspect-[3/4] object-cover rounded-2xl bg-slate-100 shadow-xs">
+                        <div class="flex-1 space-y-4">
+                            <div class="flex items-start justify-between gap-4">
                                 <div>
-                                    <p class="text-[11px] text-slate-400">Total Chapters</p>
-                                    <p class="text-xs font-bold text-slate-800" id="detailTotalCh">120</p>
+                                    <h1 id="detailTitle" class="text-2xl font-bold text-slate-800 leading-tight">Title</h1>
+                                    <p class="text-xs text-slate-500 mt-1">Author <span id="detailAuthor" class="font-medium text-slate-700">-</span></p>
+                                    <p class="text-xs text-slate-500">Artist <span id="detailArtist" class="font-medium text-slate-700">-</span></p>
                                 </div>
+                                <button onclick="toggleFavorite()" id="detailFavBtn" class="p-2.5 rounded-2xl border border-slate-200 hover:bg-slate-50 text-slate-400 transition-colors">
+                                    <i data-lucide="star" class="w-5 h-5"></i>
+                                </button>
                             </div>
-                            <div class="flex items-start gap-2">
-                                <i data-lucide="bookmark" class="w-4 h-4 text-slate-400 mt-0.5"></i>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="detailReleaseStatus" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600">ONGOING</span>
+                                <span id="detailReadStatus" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#EFEFFB] text-[#5A4FCF]">READING</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-600 flex items-center gap-1">
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i> <span id="detailRating">9/10</span>
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-4 pt-2 border-t border-slate-100 text-xs">
                                 <div>
-                                    <p class="text-[11px] text-slate-400">Last Chapter Read</p>
-                                    <p class="text-xs font-bold text-slate-800" id="detailLastCh">45</p>
+                                    <p class="text-slate-400">Total Chapters</p>
+                                    <p id="detailTotalCh" class="font-bold text-slate-800 text-sm mt-0.5">0</p>
                                 </div>
-                            </div>
-                            <div class="flex items-start gap-2">
-                                <i data-lucide="tag" class="w-4 h-4 text-slate-400 mt-0.5"></i>
                                 <div>
-                                    <p class="text-[11px] text-slate-400">Category</p>
-                                    <p class="text-xs font-bold text-slate-800 truncate" id="detailCategoryShort">Romance</p>
+                                    <p class="text-slate-400">Last Chapter Read</p>
+                                    <p id="detailLastCh" class="font-bold text-slate-800 text-sm mt-0.5">0</p>
+                                </div>
+                                <div>
+                                    <p class="text-slate-400">Category</p>
+                                    <p id="detailCategoryShort" class="font-bold text-slate-800 text-sm mt-0.5 truncate">-</p>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Card 1: Reading Information -->
-                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-5">
-                    <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
-                        <i data-lucide="book-open" class="w-4 h-4"></i> Reading Information
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                        <div class="flex items-center gap-3">
-                            <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
-                            <div>
-                                <p class="text-slate-400 text-[11px]">Added to Read</p>
-                                <p class="font-semibold text-slate-700" id="detailAddedDate">-</p>
+                    <!-- READING INFORMATION CARD -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-4">
+                        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                            <i data-lucide="book-open" class="w-4 h-4 text-[#5A4FCF]"></i> Reading Information
+                        </h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                                <p class="text-slate-400">Added to Read</p>
+                                <p id="detailAddedDate" class="font-semibold text-slate-800 mt-1">-</p>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                                <p class="text-slate-400">Last Read</p>
+                                <p id="detailLastReadDate" class="font-semibold text-slate-800 mt-1">-</p>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                                <p class="text-slate-400">Start Reading</p>
+                                <p id="detailStartDate" class="font-semibold text-slate-800 mt-1">-</p>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                                <p class="text-slate-400">Finished Reading</p>
+                                <p id="detailFinishDate" class="font-semibold text-slate-800 mt-1">-</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-3">
-                            <i data-lucide="calendar-clock" class="w-4 h-4 text-slate-400"></i>
-                            <div>
-                                <p class="text-slate-400 text-[11px]">Last Read</p>
-                                <p class="font-semibold text-slate-700" id="detailLastReadDate">-</p>
+
+                        <div class="space-y-1.5 pt-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-medium text-slate-500">Reading Progress</span>
+                                <div class="space-x-2">
+                                    <span id="detailProgressText" class="font-bold text-slate-800">0 chapters</span>
+                                    <span id="detailProgressPercent" class="font-semibold text-[#5A4FCF]">0%</span>
+                                </div>
                             </div>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <i data-lucide="play-circle" class="w-4 h-4 text-slate-400"></i>
-                            <div>
-                                <p class="text-slate-400 text-[11px]">Start Reading</p>
-                                <p class="font-semibold text-slate-700" id="detailStartDate">-</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-slate-400"></i>
-                            <div>
-                                <p class="text-slate-400 text-[11px]">Finished Reading</p>
-                                <p class="font-semibold text-slate-700" id="detailFinishDate">Not finished</p>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="detailProgressBar" class="h-full bg-[#5A4FCF] rounded-full transition-all duration-500" style="width: 0%"></div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Progress Bar -->
-                    <div class="pt-2 border-t border-slate-100">
-                        <div class="flex items-center justify-between text-xs mb-1.5">
+                    <!-- CATEGORY & TAGS -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-4">
+                        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                            <i data-lucide="tag" class="w-4 h-4 text-[#5A4FCF]"></i> Category & Tags
+                        </h3>
+                        <div class="space-y-3 text-xs">
                             <div>
-                                <span class="font-semibold text-slate-700">Reading Progress</span>
-                                <span class="text-slate-400 ml-2" id="detailProgressText">45 / 120 chapters</span>
+                                <p class="text-slate-400 mb-1.5 font-medium">Category / Genres:</p>
+                                <div id="detailGenresList" class="flex flex-wrap gap-2"></div>
                             </div>
-                            <span class="font-bold text-slate-800" id="detailProgressPercent">37.5%</span>
-                        </div>
-                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                            <div id="detailProgressBar" class="h-full bg-[#5A4FCF] rounded-full transition-all duration-300" style="width: 37.5%"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 2: Category & Tags -->
-                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-4">
-                    <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
-                        <i data-lucide="tag" class="w-4 h-4"></i> Category & Tags
-                    </div>
-                    <div class="space-y-3 text-xs">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-slate-500 w-20">Category:</span>
-                            <div id="detailGenresList" class="flex flex-wrap gap-2"></div>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-slate-500 w-20">Tags:</span>
-                            <div id="detailTagsList" class="flex flex-wrap gap-2"></div>
+                            <div>
+                                <p class="text-slate-400 mb-1.5 font-medium">Tags:</p>
+                                <div id="detailTagsList" class="flex flex-wrap gap-2"></div>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Card 3: Reading Sources -->
-                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-4">
-                    <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
-                        <i data-lucide="link" class="w-4 h-4"></i> Reading Sources
-                    </div>
-                    <div id="detailSourcesList" class="divide-y divide-slate-100">
-                        <!-- Sources injected via JS -->
-                    </div>
-                    <button onclick="openAddSourceModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#5A4FCF] text-[#5A4FCF] text-xs font-medium hover:bg-[#EFEFFB] transition-colors">
-                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Link Lainnya
-                    </button>
-                </div>
-
-                <!-- Card 4: My Notes & Review -->
-                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-4">
-                    <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
-                        <i data-lucide="file-text" class="w-4 h-4"></i> My Notes & Review
-                    </div>
-                    <div id="detailNotesList" class="divide-y divide-slate-100">
-                        <!-- Notes injected via JS -->
-                    </div>
-                    <button onclick="openAddNoteModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#5A4FCF] text-[#5A4FCF] text-xs font-medium hover:bg-[#EFEFFB] transition-colors">
-                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Note
-                    </button>
-                </div>
-
-                <!-- Card 5: Characters -->
-                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2 text-xs font-bold text-[#5A4FCF] uppercase tracking-wider">
-                            <i data-lucide="users" class="w-4 h-4"></i> Characters
+                    <!-- READING SOURCES -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                                <i data-lucide="globe" class="w-4 h-4 text-[#5A4FCF]"></i> Reading Sources
+                            </h3>
+                            <button onclick="openAddSourceModal()" class="px-3 py-1.5 bg-[#EFEFFB] text-[#5A4FCF] hover:bg-[#dcdcf9] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Link
+                            </button>
                         </div>
-                        <button onclick="openAddCharacterModal()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#5A4FCF] text-[#5A4FCF] text-xs font-medium hover:bg-[#EFEFFB] transition-colors">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Character
-                        </button>
+                        <div id="detailSourcesList" class="divide-y divide-slate-100"></div>
                     </div>
-                    <div id="detailCharactersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <!-- Characters injected via JS -->
+
+                    <!-- NOTES & REVIEWS -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                                <i data-lucide="file-text" class="w-4 h-4 text-[#5A4FCF]"></i> My Notes & Review
+                            </h3>
+                            <button onclick="openAddNoteModal()" class="px-3 py-1.5 bg-[#EFEFFB] text-[#5A4FCF] hover:bg-[#dcdcf9] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Note
+                            </button>
+                        </div>
+                        <div id="detailNotesList" class="divide-y divide-slate-100"></div>
+                    </div>
+
+                    <!-- CHARACTERS -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                                <i data-lucide="users" class="w-4 h-4 text-[#5A4FCF]"></i> Characters
+                            </h3>
+                            <button onclick="openAddCharacterModal()" class="px-3 py-1.5 bg-[#EFEFFB] text-[#5A4FCF] hover:bg-[#dcdcf9] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Character
+                            </button>
+                        </div>
+                        <div id="detailCharactersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
                     </div>
                 </div>
-            </div>
 
-            <!-- VIEW 3: GENERIC DIRECTORY VIEW (Library / Authors / Artists / Tags / etc) -->
-            <div id="view-directory" class="hidden space-y-6">
-                <div class="flex items-center justify-between">
-                    <h1 id="directoryTitle" class="text-2xl font-bold text-slate-800">Library</h1>
-                    <button onclick="openAddBookModal()" class="px-4 py-2 rounded-full bg-[#5A4FCF] text-white text-xs font-medium hover:bg-[#483DB8] transition-colors flex items-center gap-1.5">
-                        <i data-lucide="plus" class="w-4 h-4"></i> New Read
-                    </button>
-                </div>
-                <div id="directoryContent" class="bg-white rounded-2xl p-6 shadow-xs border border-slate-100">
-                    <!-- Content injected via JS -->
-                </div>
-            </div>
-
-        </main>
+            </main>
+        </div>
     </div>
 
     <!-- MODAL: ADD / EDIT BOOK -->
-    <div id="bookModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 id="bookModalTitle" class="font-bold text-lg text-slate-800">Add New Read</h3>
+    <div id="bookModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-6 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="bookModalTitle" class="text-lg font-bold text-slate-800">Add New Read</h3>
                 <button onclick="closeModal('bookModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <form id="bookForm" onsubmit="saveBook(event)" class="space-y-3 text-xs">
+            <form id="bookForm" onsubmit="saveBook(event)" class="space-y-4 text-xs">
                 <input type="hidden" id="bookId">
                 <div>
-                    <label class="block font-medium text-slate-700 mb-1">Judul Bacaan *</label>
-                    <input type="text" id="inputTitle" required class="w-full border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-[#5A4FCF]">
+                    <label class="block font-medium text-slate-700 mb-1">Judul Buku / Manhwa</label>
+                    <input type="text" id="inputTitle" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block font-medium text-slate-700 mb-1">Tipe (Manhwa/Novel/Manga)</label>
-                        <select id="inputType" class="w-full border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-[#5A4FCF]">
+                        <label class="block font-medium text-slate-700 mb-1">Tipe</label>
+                        <select id="inputType" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 bg-white">
                             <option value="Manhwa">Manhwa</option>
-                            <option value="Novel">Novel</option>
-                            <option value="Manga">Manga</option>
                             <option value="Manhua">Manhua</option>
+                            <option value="Manga">Manga</option>
+                            <option value="Novel">Novel</option>
                         </select>
                     </div>
                     <div>
                         <label class="block font-medium text-slate-700 mb-1">Status Baca</label>
-                        <select id="inputStatus" class="w-full border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-[#5A4FCF]">
+                        <select id="inputStatus" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 bg-white">
                             <option value="Reading">Reading</option>
                             <option value="TBR">TBR</option>
                             <option value="On Hold">On Hold</option>
-                            <option value="Completed">Completed</option>
                             <option value="Dropped">Dropped</option>
-                            <option value="End Season">End Season</option>
-                            <option value="Hiatus">Hiatus</option>
+                            <option value="Completed">Completed</option>
                         </select>
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block font-medium text-slate-700 mb-1">Author</label>
-                        <input type="text" id="inputAuthor" class="w-full border border-slate-200 rounded-xl px-3 py-2">
+                        <input type="text" id="inputAuthor" class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
                     </div>
                     <div>
                         <label class="block font-medium text-slate-700 mb-1">Artist</label>
-                        <input type="text" id="inputArtist" class="w-full border border-slate-200 rounded-xl px-3 py-2">
+                        <input type="text" id="inputArtist" class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-3 gap-4">
                     <div>
-                        <label class="block font-medium text-slate-700 mb-1">Chapter Dibaca</label>
-                        <input type="number" id="inputLastCh" value="0" min="0" class="w-full border border-slate-200 rounded-xl px-3 py-2">
+                        <label class="block font-medium text-slate-700 mb-1">Last Ch. Read</label>
+                        <input type="number" id="inputLastCh" value="0" min="0" class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
                     </div>
                     <div>
-                        <label class="block font-medium text-slate-700 mb-1">Total Chapter</label>
-                        <input type="number" id="inputTotalCh" value="100" min="1" class="w-full border border-slate-200 rounded-xl px-3 py-2">
+                        <label class="block font-medium text-slate-700 mb-1">Total Chapters</label>
+                        <input type="number" id="inputTotalCh" value="100" min="1" class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
                     </div>
                     <div>
                         <label class="block font-medium text-slate-700 mb-1">Rating (1-10)</label>
-                        <input type="number" id="inputRating" value="9" min="0" max="10" step="0.5" class="w-full border border-slate-200 rounded-xl px-3 py-2">
+                        <input type="number" id="inputRating" value="9" min="1" max="10" class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
                     </div>
                 </div>
                 <div>
-                    <label class="block font-medium text-slate-700 mb-1">URL Gambar Cover (Opsional)</label>
-                    <input type="url" id="inputCover" placeholder="https://..." class="w-full border border-slate-200 rounded-xl px-3 py-2">
+                    <label class="block font-medium text-slate-700 mb-1">URL Cover Gambar</label>
+                    <input type="url" id="inputCover" placeholder="https://..." class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
                 </div>
                 <div>
-                    <label class="block font-medium text-slate-700 mb-1">Genre (Pisahkan dengan koma)</label>
-                    <input type="text" id="inputGenres" placeholder="Romance, Fantasy, Historical" class="w-full border border-slate-200 rounded-xl px-3 py-2">
+                    <label class="block font-medium text-slate-700 mb-1">Genres (pisahkan dengan koma)</label>
+                    <input type="text" id="inputGenres" placeholder="Romance, Fantasy, Historical" class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
                 </div>
                 <div>
-                    <label class="block font-medium text-slate-700 mb-1">Tags (Pisahkan dengan koma)</label>
-                    <input type="text" id="inputTags" placeholder="Duke, Reincarnation, Royalty" class="w-full border border-slate-200 rounded-xl px-3 py-2">
+                    <label class="block font-medium text-slate-700 mb-1">Tags (pisahkan dengan koma)</label>
+                    <input type="text" id="inputTags" placeholder="Duke, Royalty, Reincarnation" class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
                 </div>
-                <div class="flex items-center gap-2 pt-1">
-                    <input type="checkbox" id="inputIsNewUpdate" class="rounded text-[#5A4FCF]">
-                    <label for="inputIsNewUpdate" class="text-slate-700">Tampilkan di "Today's Update!" (Badge NEW)</label>
+                <div class="flex items-center gap-2 pt-2">
+                    <input type="checkbox" id="inputIsNewUpdate" class="w-4 h-4 rounded text-[#5A4FCF]">
+                    <label for="inputIsNewUpdate" class="font-medium text-slate-700">Tandai sebagai Today's Update</label>
                 </div>
-                <div class="flex justify-end gap-2 pt-4 border-t border-slate-100">
-                    <button type="button" onclick="closeModal('bookModal')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#5A4FCF] text-white font-medium hover:bg-[#483DB8]">Simpan</button>
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('bookModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 bg-[#5A4FCF] hover:bg-[#4b41ad] text-white font-semibold rounded-xl shadow-md shadow-[#5A4FCF]/30">Simpan Buku</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL: ADD NOTE / SOURCE / CHARACTER -->
-    <div id="subItemModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 id="subModalTitle" class="font-bold text-base text-slate-800">Add Item</h3>
+    <!-- MODAL: ADD SUB-ITEM (Source / Note / Character) -->
+    <div id="subItemModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-6 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="subModalTitle" class="text-lg font-bold text-slate-800">Tambah Detail</h3>
                 <button onclick="closeModal('subItemModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <form id="subItemForm" onsubmit="saveSubItem(event)" class="space-y-3 text-xs">
+            <form onsubmit="saveSubItem(event)" class="space-y-4 text-xs">
                 <input type="hidden" id="subItemType">
-                <div id="subItemFields" class="space-y-3"></div>
-                <div class="flex justify-end gap-2 pt-3">
-                    <button type="button" onclick="closeModal('subItemModal')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#5A4FCF] text-white font-medium">Tambah</button>
+                <div id="subItemFields" class="space-y-4"></div>
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('subItemModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 bg-[#5A4FCF] hover:bg-[#4b41ad] text-white font-semibold rounded-xl shadow-md">Simpan</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL: FIREBASE CONFIG SETTINGS -->
-    <div id="settingsModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="font-bold text-lg text-slate-800">Pengaturan Database Firebase</h3>
-                <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-                Tempelkan objek <b>firebaseConfig</b> dari Firebase Console Anda di bawah ini agar data tersimpan secara real-time di Cloud Firestore. Jika kosong, aplikasi akan berjalan dalam mode Demo.
-            </p>
-            <textarea id="firebaseConfigInput" rows="7" placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "project-anda.firebaseapp.com",
-  "projectId": "project-anda",
-  "storageBucket": "project-anda.appspot.com",
-  "messagingSenderId": "123456",
-  "appId": "1:123456:web:abcdef"
-}' class="w-full font-mono text-xs border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-[#5A4FCF]"></textarea>
-            <div id="firebaseStatusBadge" class="text-xs font-medium text-amber-600 bg-amber-50 p-2.5 rounded-xl">
-                Status: Mode Demo (Data sementara di memori)
-            </div>
-            <div class="flex justify-end gap-2">
-                <button onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-100">Tutup</button>
-                <button onclick="applyFirebaseConfig()" class="px-5 py-2 rounded-xl bg-[#5A4FCF] text-white text-xs font-medium hover:bg-[#483DB8]">Hubungkan Firebase</button>
-            </div>
-        </div>
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white text-xs font-semibold px-5 py-3 rounded-2xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300">
+        Berhasil!
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white text-xs px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
-        Pesan notifikasi
-    </div>
-
-    <!-- Firebase SDK & Application Logic -->
+    <!-- FIREBASE & APP LOGIC -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // ==========================================
-        // 1. STATE & MOCK DATA (Untuk Tampilan Awal)
-        // ==========================================
-        let books = [
-            {
-                id: 'book-1',
-                title: 'The Villainess Lives Twice',
-                type: 'Manhwa',
-                author: 'Jooha',
-                artist: 'Mint',
-                releaseStatus: 'ONGOING',
-                status: 'Reading',
-                rating: 9,
-                totalChapters: 120,
-                lastChapter: 45,
-                cover: 'https://placehold.co/300x420/DDD6FE/5A4FCF?text=The+Villainess',
-                addedDate: '12 Jan 2026',
-                lastReadDate: '02 Dec 2026',
-                startDate: '20 Jan 2026',
-                finishDate: 'Not finished',
-                genres: ['Romance', 'Fantasy', 'Historical'],
-                tags: ['Duke', 'Royalty', 'Reincarnation', 'Children', 'Political Intrigue'],
-                isNewUpdate: true,
-                isFavorite: false,
-                sources: [
-                    { name: 'Source 1', url: 'https://example.com', isPrimary: true },
-                    { name: 'Source 2', url: 'https://example.com', isPrimary: false }
-                ],
-                notes: [
-                    { date: '02 Dec 2026', chapter: 45, text: 'Love the character development in this chapter.' },
-                    { date: '25 Nov 2026', chapter: 38, text: 'The confrontation was so satisfying.' }
-                ],
-                characters: [
-                    { name: 'Female Lead', role: 'Main Character', avatar: 'https://placehold.co/100x100/FDE68A/92400E?text=FL' },
-                    { name: 'Male Lead', role: 'Main Character', avatar: 'https://placehold.co/100x100/CBD5E1/1E293B?text=ML' }
-                ]
-            },
-            {
-                id: 'book-2',
-                title: 'I Became The Stepmother of a Terminally Ill Child',
-                type: 'Manhwa',
-                author: 'Author A',
-                artist: 'Artist B',
-                releaseStatus: 'ONGOING',
-                status: 'Reading',
-                rating: 9.5,
-                totalChapters: 88,
-                lastChapter: 44,
-                cover: 'https://placehold.co/300x420/FCE7F3/9D174D?text=Stepmother',
-                addedDate: '10 Feb 2026',
-                lastReadDate: '05 Dec 2026',
-                startDate: '11 Feb 2026',
-                finishDate: 'Not finished',
-                genres: ['Romance', 'Family'],
-                tags: ['Childcare', 'Duke'],
-                isNewUpdate: true,
-                isFavorite: true,
-                sources: [{ name: 'Official Webtoon', url: 'https://webtoons.com', isPrimary: true }],
-                notes: [],
-                characters: []
-            },
-            {
-                id: 'book-3',
-                title: 'The Lady of The Wizard',
-                type: 'Novel',
-                author: 'Moonlight',
-                artist: 'Star',
-                releaseStatus: 'COMPLETED',
-                status: 'TBR',
-                rating: 8.5,
-                totalChapters: 120,
-                lastChapter: 119,
-                cover: 'https://placehold.co/300x420/4C1D95/EDE9FE?text=The+Wizard',
-                addedDate: '01 Mar 2026',
-                lastReadDate: '01 Dec 2026',
-                startDate: '02 Mar 2026',
-                finishDate: 'Not finished',
-                genres: ['Fantasy', 'Magic'],
-                tags: ['Wizard', 'Academy'],
-                isNewUpdate: true,
-                isFavorite: false,
-                sources: [],
-                notes: [],
-                characters: []
-            },
-            {
-                id: 'book-4',
-                title: 'Becoming A Family With The Duke and His Dear Son',
-                type: 'Manhwa',
-                author: 'Sora',
-                artist: 'Hana',
-                releaseStatus: 'ONGOING',
-                status: 'Reading',
-                rating: 9,
-                totalChapters: 67,
-                lastChapter: 66,
-                cover: 'https://placehold.co/300x420/FEF3C7/92400E?text=Dear+Son',
-                addedDate: '15 Apr 2026',
-                lastReadDate: '04 Dec 2026',
-                startDate: '16 Apr 2026',
-                finishDate: 'Not finished',
-                genres: ['Romance', 'Fantasy'],
-                tags: ['Contract Marriage', 'Cute Kid'],
-                isNewUpdate: true,
-                isFavorite: false,
-                sources: [],
-                notes: [],
-                characters: []
-            },
-            {
-                id: 'book-5',
-                title: 'I Married The Male Lead\'s Dad',
-                type: 'Manhua',
-                author: 'Rina',
-                artist: 'Kira',
-                releaseStatus: 'COMPLETED',
-                status: 'Completed',
-                rating: 10,
-                totalChapters: 98,
-                lastChapter: 98,
-                cover: 'https://placehold.co/300x420/CCFBF1/115E59?text=Male+Lead+Dad',
-                addedDate: '05 Jan 2026',
-                lastReadDate: '20 Nov 2026',
-                startDate: '05 Jan 2026',
-                finishDate: '20 Nov 2026',
-                genres: ['Romance', 'Drama'],
-                tags: ['Isekai', 'Family'],
-                isNewUpdate: false,
-                isFavorite: true,
-                sources: [],
-                notes: [],
-                characters: []
-            }
-        ];
+        // Konfigurasi Firebase Anda
+        const firebaseConfig = {
+            apiKey: "AIzaSyCcp0VviSKZbgWpIwq4MTkTVLYyFDW4k-4",
+            authDomain: "my-reading-db.firebaseapp.com",
+            projectId: "my-reading-db",
+            storageBucket: "my-reading-db.firebasestorage.app",
+            messagingSenderId: "655527118245",
+            appId: "1:655527118245:web:18a16b33ecdc1f2b10944c"
+        };
 
-        let currentBookId = null;
-        let currentDashboardFilter = 'All';
-        let db = null;
-        let auth = null;
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = "reading-tracker-v1";
+
         let currentUser = null;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'reading-tracker-web';
+        let books = [];
+        let currentBookId = null;
+        let unsubscribeBooks = null;
+        let currentDashboardFilter = 'All';
 
-        // ==========================================
-        // 2. FIREBASE INTEGRATION
-        // ==========================================
-        async function initFirebase(configObj) {
+        window.loginWithGoogle = async () => {
+            const provider = new GoogleAuthProvider();
             try {
-                const app = initializeApp(configObj);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-                currentUser = auth.currentUser;
-
-                const statusBadge = document.getElementById('firebaseStatusBadge');
-                if (statusBadge) {
-                    statusBadge.className = "text-xs font-medium text-emerald-700 bg-emerald-50 p-2.5 rounded-xl";
-                    statusBadge.textContent = "Status: Terhubung ke Firebase Cloud Firestore!";
-                }
-
-                // Listen to real-time updates
-                const booksCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'books');
-                onSnapshot(booksCol, (snapshot) => {
-                    if (!snapshot.empty) {
-                        books = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    }
-                    refreshAllViews();
-                }, (error) => {
-                    console.error("Firestore error:", error);
-                    showToast("Gagal menyinkronkan data Firebase.");
-                });
-
-                showToast("Berhasil terhubung ke Firebase!");
-            } catch (err) {
-                console.error(err);
-                showToast("Konfigurasi Firebase tidak valid!");
-            }
-        }
-
-        // Cek jika environment menyediakan config otomatis
-        if (typeof __firebase_config !== 'undefined') {
-            initFirebase(JSON.parse(__firebase_config));
-        }
-
-        window.applyFirebaseConfig = () => {
-            const raw = document.getElementById('firebaseConfigInput').value.trim();
-            try {
-                const parsed = JSON.parse(raw);
-                initFirebase(parsed);
-                closeModal('settingsModal');
-            } catch (e) {
-                showToast("Format JSON tidak valid. Pastikan tanda kutip benar.");
+                await signInWithPopup(auth, provider);
+            } catch (error) {
+                console.error("Login Error:", error);
+                showToast("Gagal login dengan Google.");
             }
         };
+
+        window.logout = async () => {
+            try {
+                if (unsubscribeBooks) unsubscribeBooks();
+                await signOut(auth);
+            } catch (error) {
+                console.error("Logout Error:", error);
+            }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                document.getElementById('userGreeting').textContent = `Hi, ${user.displayName || 'Reader'}`;
+                if (user.photoURL) document.getElementById('userAvatar').src = user.photoURL;
+                loadUserBooks(user.uid);
+            } else {
+                currentUser = null;
+                books = [];
+                if (unsubscribeBooks) unsubscribeBooks();
+                document.getElementById('mainApp').classList.add('hidden');
+                document.getElementById('loginScreen').classList.remove('hidden');
+            }
+            lucide.createIcons();
+        });
+
+        function loadUserBooks(uid) {
+            // Path koleksi database dipisahkan mutlak berdasarkan UID akun masing-masing pengguna
+            const booksCol = collection(db, 'artifacts', appId, 'users', uid, 'books');
+            if (unsubscribeBooks) unsubscribeBooks();
+
+            unsubscribeBooks = onSnapshot(booksCol, (snapshot) => {
+                books = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+                // Jika user baru belum punya buku sama sekali, berikan data bawaan awal
+                if (books.length === 0 && !localStorage.getItem('initialized_' + uid)) {
+                    localStorage.setItem('initialized_' + uid, 'true');
+                    const defaultBook = {
+                        id: 'book-1',
+                        title: 'The Villainess Lives Twice',
+                        type: 'Manhwa',
+                        author: 'Jooha',
+                        artist: 'Mint',
+                        releaseStatus: 'ONGOING',
+                        status: 'Reading',
+                        rating: 9,
+                        totalChapters: 120,
+                        lastChapter: 45,
+                        cover: 'https://placehold.co/300x420/DDD6FE/5A4FCF?text=The+Villainess',
+                        addedDate: '12 Jan 2026',
+                        lastReadDate: '02 Dec 2026',
+                        startDate: '20 Jan 2026',
+                        finishDate: 'Not finished',
+                        genres: ['Romance', 'Fantasy', 'Historical'],
+                        tags: ['Duke', 'Royalty', 'Reincarnation'],
+                        isNewUpdate: true,
+                        isFavorite: false,
+                        sources: [{ name: 'Source 1', url: 'https://example.com', isPrimary: true }],
+                        notes: [{ date: '02 Dec 2026', chapter: 45, text: 'Love the character development.' }],
+                        characters: [{ name: 'Female Lead', role: 'Main Character', avatar: 'https://placehold.co/100x100' }]
+                    };
+                    syncBookToCloud(defaultBook);
+                }
+                refreshAllViews();
+            }, (error) => {
+                console.error("Firestore error:", error);
+            });
+        }
 
         async function syncBookToCloud(bookObj) {
             if (db && currentUser) {
@@ -733,9 +563,6 @@
             }
         }
 
-        // ==========================================
-        // 3. RENDER FUNCTIONS
-        // ==========================================
         function createBookCard(book, mode = 'progress') {
             const percent = Math.min(100, Math.round((book.lastChapter / (book.totalChapters || 1)) * 100));
             const fallbackImg = `https://placehold.co/300x420/E2E8F0/475569?text=${encodeURIComponent(book.title.substring(0, 12))}`;
@@ -745,8 +572,6 @@
                     <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-slate-100 mb-2 shadow-xs">
                         <img src="${book.cover || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="${book.title}" 
                              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                        
-                        <!-- Top Badges -->
                         <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1">
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/90 text-slate-800 backdrop-blur-xs shadow-xs">
                                 ${book.type || 'Manhwa'}
@@ -754,11 +579,9 @@
                             ${mode === 'update' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#5A4FCF] text-white shadow-xs">NEW</span>` : ''}
                         </div>
                     </div>
-
                     <h3 class="text-xs font-semibold text-slate-800 line-clamp-2 leading-snug group-hover:text-[#5A4FCF] transition-colors">
                         ${book.title}
                     </h3>
-
                     ${mode === 'update' ? `
                         <p class="text-[11px] text-slate-400 mt-1">Ch. ${book.totalChapters}</p>
                     ` : mode === 'progress' ? `
@@ -781,18 +604,15 @@
                 (b.artist && b.artist.toLowerCase().includes(q))
             );
 
-            // 1. Today's Update
             const updates = filtered.filter(b => b.isNewUpdate);
             document.getElementById('todaysUpdateGrid').innerHTML = updates.length 
                 ? updates.map(b => createBookCard(b, 'update')).join('')
                 : `<p class="text-xs text-slate-400 col-span-full py-4">Belum ada update hari ini.</p>`;
 
-            // 2. Latest Read
             document.getElementById('latestReadGrid').innerHTML = filtered.length
                 ? filtered.slice(0, 8).map(b => createBookCard(b, 'progress')).join('')
                 : `<p class="text-xs text-slate-400 col-span-full py-4">Belum ada riwayat bacaan.</p>`;
 
-            // 3. Library Section with Tabs
             const libFiltered = currentDashboardFilter === 'All' 
                 ? filtered 
                 : filtered.filter(b => b.status === currentDashboardFilter);
@@ -807,12 +627,10 @@
             if (!book) return;
             currentBookId = id;
 
-            // Switch views
             document.getElementById('view-dashboard').classList.add('hidden');
             document.getElementById('view-directory').classList.add('hidden');
             document.getElementById('view-detail').classList.remove('hidden');
 
-            // Populate Info
             const fallbackImg = `https://placehold.co/300x420/DDD6FE/5A4FCF?text=${encodeURIComponent(book.title.substring(0, 12))}`;
             document.getElementById('detailCover').src = book.cover || fallbackImg;
             document.getElementById('detailTitle').textContent = book.title;
@@ -825,11 +643,9 @@
             document.getElementById('detailLastCh').textContent = book.lastChapter || 0;
             document.getElementById('detailCategoryShort').textContent = (book.genres && book.genres.join(' · ')) || '-';
 
-            // Favorite Icon
             const favBtn = document.getElementById('detailFavBtn');
             favBtn.innerHTML = `<i data-lucide="star" class="w-5 h-5 ${book.isFavorite ? 'fill-amber-400 text-amber-400' : ''}"></i>`;
 
-            // Reading Dates & Progress
             document.getElementById('detailAddedDate').textContent = book.addedDate || '-';
             document.getElementById('detailLastReadDate').textContent = book.lastReadDate || '-';
             document.getElementById('detailStartDate').textContent = book.startDate || '-';
@@ -840,7 +656,6 @@
             document.getElementById('detailProgressPercent').textContent = `${pct}%`;
             document.getElementById('detailProgressBar').style.width = `${pct}%`;
 
-            // Genres & Tags
             document.getElementById('detailGenresList').innerHTML = (book.genres || []).map(g => 
                 `<span class="px-3 py-1 rounded-full bg-[#EFEFFB] text-[#5A4FCF] font-medium">${g}</span>`
             ).join('') || '<span class="text-slate-400">-</span>';
@@ -849,8 +664,7 @@
                 `<span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">${t}</span>`
             ).join('') || '<span class="text-slate-400">-</span>';
 
-            // Sources
-            document.getElementById('detailSourcesList').innerHTML = (book.sources || []).map((s, idx) => `
+            document.getElementById('detailSourcesList').innerHTML = (book.sources || []).map((s) => `
                 <div class="py-2.5 flex items-center justify-between text-xs">
                     <div class="flex items-center gap-2">
                         <i data-lucide="globe" class="w-4 h-4 text-slate-400"></i>
@@ -863,7 +677,6 @@
                 </div>
             `).join('') || `<p class="text-xs text-slate-400 py-2">Belum ada link sumber bacaan.</p>`;
 
-            // Notes
             document.getElementById('detailNotesList').innerHTML = (book.notes || []).map((n, idx) => `
                 <div class="py-3 flex items-start justify-between gap-4 text-xs">
                     <div class="space-y-1">
@@ -879,10 +692,9 @@
                 </div>
             `).join('') || `<p class="text-xs text-slate-400 py-2">Belum ada catatan.</p>`;
 
-            // Characters
             document.getElementById('detailCharactersGrid').innerHTML = (book.characters || []).map(c => `
                 <div class="flex items-center gap-3 p-3 rounded-xl border border-slate-100 bg-slate-50/50">
-                    <img src="${c.avatar || 'https://placehold.co/80x80/E2E8F0/475569?text=Char'}" class="w-12 h-12 rounded-lg object-cover bg-slate-200">
+                    <img src="${c.avatar || 'https://placehold.co/80x80'}" class="w-12 h-12 rounded-lg object-cover bg-slate-200">
                     <div>
                         <p class="text-xs font-bold text-slate-800">${c.name}</p>
                         <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#EFEFFB] text-[#5A4FCF] text-[10px] font-medium">${c.role}</span>
@@ -894,11 +706,7 @@
             document.getElementById('mainContent').scrollTop = 0;
         };
 
-        // ==========================================
-        // 4. NAVIGATION & INTERACTIONS
-        // ==========================================
         window.navigate = (page) => {
-            // Update active nav style
             document.querySelectorAll('.nav-item').forEach(el => {
                 el.classList.remove('bg-[#EFEFFB]', 'text-[#5A4FCF]');
                 el.classList.add('text-slate-500');
@@ -909,7 +717,6 @@
                 activeNav.classList.remove('text-slate-500');
             }
 
-            // Close mobile sidebar
             document.getElementById('sidebar').classList.add('-translate-x-full');
             document.getElementById('sidebarOverlay').classList.add('hidden');
 
@@ -996,18 +803,13 @@
             renderDashboard(document.getElementById('globalSearch').value);
         };
 
-        window.handleSearch = (val) => {
-            renderDashboard(val);
-        };
+        window.handleSearch = (val) => renderDashboard(val);
 
         window.toggleSidebar = () => {
             document.getElementById('sidebar').classList.toggle('-translate-x-full');
             document.getElementById('sidebarOverlay').classList.toggle('hidden');
         };
 
-        // ==========================================
-        // 5. CRUD OPERATIONS (ADD, EDIT, DELETE)
-        // ==========================================
         window.openAddBookModal = () => {
             document.getElementById('bookModalTitle').textContent = 'Add New Read';
             document.getElementById('bookForm').reset();
@@ -1100,13 +902,12 @@
             openBookDetail(book.id);
         };
 
-        // Sub-items (Sources, Notes, Characters)
         window.openAddSourceModal = () => {
             document.getElementById('subModalTitle').textContent = 'Tambah Link Sumber Bacaan';
             document.getElementById('subItemType').value = 'source';
             document.getElementById('subItemFields').innerHTML = `
                 <div>
-                    <label class="block font-medium text-slate-700 mb-1">Nama Sumber (Contoh: Webtoon / Tapas)</label>
+                    <label class="block font-medium text-slate-700 mb-1">Nama Sumber (Contoh: Webtoon)</label>
                     <input type="text" id="subField1" required class="w-full border border-slate-200 rounded-xl px-3 py-2">
                 </div>
                 <div>
@@ -1142,7 +943,7 @@
                     <input type="text" id="subField1" required class="w-full border border-slate-200 rounded-xl px-3 py-2">
                 </div>
                 <div>
-                    <label class="block font-medium text-slate-700 mb-1">Peran (Contoh: Main Character)</label>
+                    <label class="block font-medium text-slate-700 mb-1">Peran</label>
                     <input type="text" id="subField2" value="Main Character" required class="w-full border border-slate-200 rounded-xl px-3 py-2">
                 </div>
                 <div>
@@ -1197,7 +998,6 @@
             openBookDetail(book.id);
         };
 
-        // Modal & Toast Helpers
         window.openModal = (id) => {
             const m = document.getElementById(id);
             m.classList.remove('hidden');
@@ -1208,7 +1008,6 @@
             m.classList.add('hidden');
             m.classList.remove('flex');
         };
-        window.openSettingsModal = () => openModal('settingsModal');
 
         function showToast(msg) {
             const t = document.getElementById('toast');
@@ -1225,9 +1024,7 @@
             }
         }
 
-        // Initial Render
         lucide.createIcons();
-        renderDashboard();
     </script>
 </body>
 </html>
