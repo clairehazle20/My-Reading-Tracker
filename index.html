@@ -21,7 +21,7 @@
             </div>
             <div class="space-y-2">
                 <h1 class="text-2xl font-bold text-slate-800">Nama WEB Tracker</h1>
-                <p class="text-sm text-slate-500">Kelola perpustakaan bacaan, manhwa, dan novel favoritmu dengan aman dan privat.</p>
+                <p class="text-sm text-slate-500">Kelola perpustakaan bacaan, manhwa, dan novel favoritmu secara privat & aman.</p>
             </div>
             <button onclick="loginWithGoogle()" class="w-full py-3.5 px-4 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold rounded-2xl shadow-xs transition-all flex items-center justify-center gap-3">
                 <svg class="w-5 h-5" viewBox="0 0 24 24">
@@ -473,25 +473,41 @@
 
         window.logout = async () => {
             try {
-                if (unsubscribeBooks) unsubscribeBooks();
+                if (unsubscribeBooks) {
+                    unsubscribeBooks();
+                    unsubscribeBooks = null;
+                }
+                books = [];
+                currentBookId = null;
                 await signOut(auth);
+                // Paksa pembersihan total cache browser dan reload ke halaman awal login
+                window.location.href = window.location.pathname;
             } catch (error) {
                 console.error("Logout Error:", error);
             }
         };
 
         onAuthStateChanged(auth, (user) => {
+            // Bersihkan listener Firestore sebelumnya secara mutlak
+            if (unsubscribeBooks) {
+                unsubscribeBooks();
+                unsubscribeBooks = null;
+            }
+
             if (user) {
                 currentUser = user;
+                books = []; // Kosongkan array data agar memori bersih dari akun sebelumnya
+                
                 document.getElementById('loginScreen').classList.add('hidden');
                 document.getElementById('mainApp').classList.remove('hidden');
                 document.getElementById('userGreeting').textContent = `Hi, ${user.displayName || 'Reader'}`;
                 if (user.photoURL) document.getElementById('userAvatar').src = user.photoURL;
+                
                 loadUserBooks(user.uid);
             } else {
                 currentUser = null;
                 books = [];
-                if (unsubscribeBooks) unsubscribeBooks();
+                currentBookId = null;
                 document.getElementById('mainApp').classList.add('hidden');
                 document.getElementById('loginScreen').classList.remove('hidden');
             }
@@ -499,17 +515,16 @@
         });
 
         function loadUserBooks(uid) {
-            // Path koleksi database dipisahkan mutlak 100% berdasarkan UID akun masing-masing pengguna
+            // PATH FIRESTORE PRIVAT KETAT: Menggunakan uid akun aktif sehingga Email A & Email B mutlak terpisah
             const booksCol = collection(db, 'artifacts', appId, 'users', uid, 'books');
-            if (unsubscribeBooks) unsubscribeBooks();
-
+            
             unsubscribeBooks = onSnapshot(booksCol, (snapshot) => {
                 books = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
-                // Jika user baru sama sekali belum punya data buku di Firestore-nya sendiri, beri 1 contoh buku bawaan
+                // Jika user ini belum punya data buku sama sekali di database pribadinya, berikan data awal
                 if (books.length === 0) {
                     const defaultBook = {
-                        id: 'book-1',
+                        id: 'book-' + Date.now(),
                         title: 'The Villainess Lives Twice',
                         type: 'Manhwa',
                         author: 'Jooha',
@@ -533,8 +548,9 @@
                         characters: [{ name: 'Female Lead', role: 'Main Character', avatar: 'https://placehold.co/100x100' }]
                     };
                     syncBookToCloud(defaultBook);
+                } else {
+                    refreshAllViews();
                 }
-                refreshAllViews();
             }, (error) => {
                 console.error("Firestore error:", error);
             });
