@@ -120,7 +120,7 @@
                     <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-4">
                         <div class="flex items-center justify-between">
                             <h3 class="font-bold text-sm text-slate-800">Today's Update!</h3>
-                            <button onclick="navigate('updates')" class="text-xs text-[#5A4FCF] font-semibold hover:underline">See all</button>
+                            <button onclick="openUpdatesFromDashboard()" class="text-xs text-[#5A4FCF] font-semibold hover:underline">See all</button>
                         </div>
                         <!-- PILIHAN HARI -->
                         <div id="updateDayTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
@@ -526,6 +526,9 @@
         const DAY_FULL = { 0: 'Minggu', 1: 'Senin', 2: 'Selasa', 3: 'Rabu', 4: 'Kamis', 5: 'Jumat', 6: 'Sabtu' };
         let selectedUpdateDay = new Date().getDay();
 
+        // Hari yang dipilih di halaman "See all" Today's Update (terpisah dari dashboard)
+        let updatesPageDay = new Date().getDay();
+
         // Mengamankan teks sebelum dimasukkan ke HTML
         const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -571,6 +574,7 @@
             currentBookId = null;
             libraryFilter = 'All';
             selectedUpdateDay = new Date().getDay();
+            updatesPageDay = new Date().getDay();
             currentDirectory = { type: null, value: null };
             directoryItems = [];
 
@@ -706,10 +710,23 @@
             `;
         }
 
-        // Dipanggil saat tombol hari di "Today's Update" diklik
+        // Dipanggil saat tombol hari di "Today's Update" (dashboard) diklik
         window.setUpdateDay = (day) => {
             selectedUpdateDay = day;
             renderDashboard(document.getElementById('globalSearch').value);
+        };
+
+        // Dipanggil saat tombol hari di halaman "See all" Today's Update diklik
+        window.setUpdatesPageDay = (day) => {
+            updatesPageDay = day;
+            renderDirectory('updates');
+        };
+
+        // Dipanggil saat tombol "See all" di bagian Today's Update (dashboard) diklik.
+        // Hari yang sedang dipilih di dashboard ikut dibawa ke halaman See all.
+        window.openUpdatesFromDashboard = () => {
+            updatesPageDay = selectedUpdateDay;
+            navigate('updates');
         };
 
         // Dipanggil saat tombol "See all" di bagian Library (dashboard) diklik.
@@ -966,28 +983,37 @@
                             : `<p class="text-xs text-slate-400 py-4">Tidak ada bacaan di kategori "${escapeHtml(libraryFilter)}".</p>`}
                     </div>`;
             } else if (type === 'updates') {
-                // Jadwal update seluruh minggu, dikelompokkan per hari
+                // Pilihan hari seperti di dashboard; klik hari untuk melihat bukunya
                 const todayNum = new Date().getDay();
                 const activeBooks = books.filter(b => b.status !== 'Completed' && b.status !== 'Dropped');
+                const list = activeBooks.filter(b => (b.updateDays || []).includes(updatesPageDay));
+                const emptyText = updatesPageDay === todayNum
+                    ? 'Belum ada bacaan yang update hari ini.'
+                    : `Belum ada bacaan yang update di hari ${DAY_FULL[updatesPageDay]}.`;
 
-                container.innerHTML = `<div class="space-y-8">
-                    ${DAY_ORDER.map(d => {
-                        const list = activeBooks.filter(b => (b.updateDays || []).includes(d));
-                        const isToday = d === todayNum;
-                        return `<div class="space-y-3">
-                            <div class="flex items-center gap-2">
-                                <h3 class="font-bold text-sm ${isToday ? 'text-[#5A4FCF]' : 'text-slate-800'}">${DAY_FULL[d]}</h3>
-                                ${isToday ? '<span class="px-2 py-0.5 rounded-full bg-[#5A4FCF] text-white text-[10px] font-semibold">Hari ini</span>' : ''}
-                                <span class="text-xs text-slate-400">${list.length} bacaan</span>
-                            </div>
-                            ${list.length
-                                ? `<div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
-                                        ${list.map(b => createBookCard(b, 'progress')).join('')}
-                                   </div>`
-                                : '<p class="text-xs text-slate-400">Tidak ada jadwal update.</p>'}
-                        </div>`;
-                    }).join('')}
-                </div>`;
+                container.innerHTML = `
+                    <div class="space-y-5">
+                        <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                            ${DAY_ORDER.map(d => {
+                                const count = activeBooks.filter(b => (b.updateDays || []).includes(d)).length;
+                                const active = d === updatesPageDay;
+                                const isToday = d === todayNum;
+                                return `<button onclick="setUpdatesPageDay(${d})" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${active ? 'bg-[#5A4FCF] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'} ${isToday && !active ? 'ring-1 ring-[#5A4FCF]/50' : ''}">
+                                    ${DAY_SHORT[d]}${isToday ? ' •' : ''} <span class="opacity-60">${count}</span>
+                                </button>`;
+                            }).join('')}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-sm ${updatesPageDay === todayNum ? 'text-[#5A4FCF]' : 'text-slate-800'}">${DAY_FULL[updatesPageDay]}</h3>
+                            ${updatesPageDay === todayNum ? '<span class="px-2 py-0.5 rounded-full bg-[#5A4FCF] text-white text-[10px] font-semibold">Hari ini</span>' : ''}
+                            <span class="text-xs text-slate-400">${list.length} bacaan</span>
+                        </div>
+                        ${list.length
+                            ? `<div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
+                                    ${list.map(b => createBookCard(b, 'update')).join('')}
+                               </div>`
+                            : `<p class="text-xs text-slate-400 py-4">${emptyText}</p>`}
+                    </div>`;
             } else if (type === 'latest') {
                 // Semua bacaan, diurutkan dari yang terakhir dibaca
                 const list = sortByLastRead(books);
